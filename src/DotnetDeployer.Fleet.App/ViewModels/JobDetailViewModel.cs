@@ -255,6 +255,9 @@ public partial class JobDetailViewModel : ReactiveObject, IHaveHeader, IDisposab
             "version.resolve" => "Resolving version",
             "workload.restore" => "Restoring workloads",
             "android.prereqs" => "Installing Android prerequisites",
+            "godot.prereqs" => "Installing Godot prerequisites",
+            "godot.before_export" => "Running pre-export hooks",
+            "godot.import" => "Importing Godot assets",
             "nuget.deploy" => "Publishing to NuGet",
             "nuget.pack" => "Packing NuGet",
             "nuget.push" => "Pushing NuGet",
@@ -262,6 +265,8 @@ public partial class JobDetailViewModel : ReactiveObject, IHaveHeader, IDisposab
             "github.pages.deploy" => "Publishing to GitHub Pages",
             "github.release.create" => "Creating GitHub release",
             "github.release.upload" => "Uploading release asset",
+            _ when name.StartsWith("package.export.godot.") =>
+                "Exporting Godot · " + name["package.export.godot.".Length..].Replace('.', ' '),
             _ when name.StartsWith("package.generate.") =>
                 "Packaging · " + name["package.generate.".Length..].Replace('.', ' '),
             _ => name

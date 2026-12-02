@@ -202,6 +202,9 @@ public sealed class ProjectIconStore
 
     private async Task<ProjectIcon?> ResolveProjectIcon(string checkoutRoot, string projectPath, CancellationToken ct)
     {
+        if (IsGodotProjectFile(projectPath))
+            return await ResolveGodotProjectIcon(checkoutRoot, projectPath, ct);
+
         var metadataResult = new ProjectMetadataReader().Read(new FileInfo(projectPath), Serilog.Core.Logger.None);
         if (metadataResult.IsFailure)
         {
@@ -217,7 +220,83 @@ public sealed class ProjectIconStore
         if (resolved is null || !IsInside(checkoutRoot, resolved.Path))
             return null;
 
-        var info = new FileInfo(resolved.Path);
+        return await ReadIconFile(resolved.Path, ct);
+    }
+
+    private static bool IsGodotProjectFile(string projectPath) =>
+        string.Equals(Path.GetFileName(projectPath), "project.godot", StringComparison.OrdinalIgnoreCase)
+        || string.Equals(Path.GetExtension(projectPath), ".godot", StringComparison.OrdinalIgnoreCase);
+
+    private async Task<ProjectIcon?> ResolveGodotProjectIcon(string checkoutRoot, string projectPath, CancellationToken ct)
+    {
+        string content;
+        try
+        {
+            content = await File.ReadAllTextAsync(projectPath, ct);
+        }
+        catch (Exception ex)
+        {
+            logger.LogDebug(ex, "Unable to read Godot project file {ProjectPath}", projectPath);
+            return null;
+        }
+
+        var resIcon = ParseGodotConfigIcon(content);
+        if (resIcon is null || !resIcon.StartsWith("res://", StringComparison.OrdinalIgnoreCase))
+            return null;
+
+        var relative = resIcon["res://".Length..].TrimStart('/');
+        if (string.IsNullOrWhiteSpace(relative))
+            return null;
+
+        var projectDir = Path.GetDirectoryName(projectPath)!;
+        var iconPath = Path.GetFullPath(Path.Combine(projectDir, relative.Replace('/', Path.DirectorySeparatorChar)));
+        if (!IsInside(checkoutRoot, iconPath))
+            return null;
+
+        return await ReadIconFile(iconPath, ct);
+    }
+
+    private static string? ParseGodotConfigIcon(string content)
+    {
+        string? section = null;
+        using var reader = new StringReader(content);
+        string? rawLine;
+        while ((rawLine = reader.ReadLine()) is not null)
+        {
+            var line = rawLine.Trim();
+            if (line.Length == 0 || line.StartsWith(';') || line.StartsWith('#'))
+                continue;
+
+            if (line.StartsWith('[') && line.EndsWith(']'))
+            {
+                section = line[1..^1].Trim();
+                continue;
+            }
+
+            if (!string.Equals(section, "application", StringComparison.Ordinal))
+                continue;
+
+            var eq = line.IndexOf('=');
+            if (eq <= 0)
+                continue;
+
+            var key = line[..eq].Trim();
+            if (!string.Equals(key, "config/icon", StringComparison.Ordinal))
+                continue;
+
+            var val = line[(eq + 1)..].Trim();
+            if (val.Length >= 2 && val[0] == '"' && val[^1] == '"')
+                return val[1..^1].Replace("\\\"", "\"").Replace("\\\\", "\\");
+
+            return val;
+        }
+
+        return null;
+    }
+
+    private static async Task<ProjectIcon?> ReadIconFile(string path, CancellationToken ct)
+    {
+        var info = new FileInfo(path);
         if (!info.Exists || info.Length > MaxIconBytes)
             return null;
 

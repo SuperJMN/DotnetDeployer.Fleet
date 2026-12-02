@@ -21,11 +21,17 @@ internal static class ProjectIconDiscovery
         if (!Directory.Exists(checkoutRoot))
             return [];
 
-        return Directory.EnumerateFiles(checkoutRoot, "*.csproj", SearchOption.AllDirectories)
+        var csprojFiles = Directory.EnumerateFiles(checkoutRoot, "*.csproj", SearchOption.AllDirectories)
             .Where(path => IsInside(checkoutRoot, path))
             .Where(path => !IsIgnoredProjectPath(checkoutRoot, path))
-            .OrderBy(path => path, StringComparer.OrdinalIgnoreCase)
-            .ToList();
+            .OrderBy(path => path, StringComparer.OrdinalIgnoreCase);
+
+        var godotFiles = Directory.EnumerateFiles(checkoutRoot, "project.godot", SearchOption.AllDirectories)
+            .Where(path => IsInside(checkoutRoot, path))
+            .Where(path => !IsIgnoredProjectPath(checkoutRoot, path))
+            .OrderBy(path => path, StringComparer.OrdinalIgnoreCase);
+
+        return csprojFiles.Concat(godotFiles).ToList();
     }
 
     private static string? FindDeployerYaml(string root)
@@ -50,6 +56,9 @@ internal static class ProjectIconDiscovery
         var segments = relative.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
         return segments.Any(segment =>
             string.Equals(segment, ".git", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(segment, ".godot", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(segment, "android", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(segment, "build", StringComparison.OrdinalIgnoreCase)
             || string.Equals(segment, "bin", StringComparison.OrdinalIgnoreCase)
             || string.Equals(segment, "obj", StringComparison.OrdinalIgnoreCase)
             || string.Equals(segment, "test", StringComparison.OrdinalIgnoreCase)
