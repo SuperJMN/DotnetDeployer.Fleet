@@ -120,10 +120,52 @@ public sealed class ProjectPreflight(IFleetStorage storage)
         if (slnx.Count == 1 || (slnx.Count == 0 && sln.Count == 1))
             return new PreflightCheck("solution", PreflightSeverity.Ok, $"Root solution: {(slnx.Count == 1 ? slnx[0] : sln[0])}.");
 
+        if (candidates.Count == 0 && HasGodotProject(repositoryRoot))
+            return new PreflightCheck("solution", PreflightSeverity.Ok,
+                "Godot project without a .NET root solution; solution build and test gates will be skipped.");
+
         return new PreflightCheck("solution", PreflightSeverity.Error,
             candidates.Count == 0
                 ? "No .slnx or .sln file in the repository root."
                 : $"Expected a single .slnx or .sln in the repository root, found: {string.Join(", ", candidates)}.");
+    }
+
+    private static bool HasGodotProject(string repositoryRoot)
+    {
+        if (!Directory.Exists(repositoryRoot))
+            return false;
+
+        var ignored = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ".git", ".godot", "bin", "obj", "node_modules", "android", "build"
+        };
+
+        var pending = new Stack<string>();
+        pending.Push(repositoryRoot);
+        while (pending.Count > 0)
+        {
+            var dir = pending.Pop();
+            if (File.Exists(Path.Combine(dir, "project.godot")))
+                return true;
+
+            IEnumerable<string> children;
+            try
+            {
+                children = Directory.EnumerateDirectories(dir);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                continue;
+            }
+
+            foreach (var child in children)
+            {
+                if (!ignored.Contains(Path.GetFileName(child)))
+                    pending.Push(child);
+            }
+        }
+
+        return false;
     }
 
     private static PreflightCheck CheckPinnedPackages(Project project, IReadOnlyList<string> packageIds)

@@ -62,14 +62,32 @@ internal static class SolutionTestRunner
         IStreamingProcessRunner processRunner,
         CancellationToken ct = default)
     {
-        RootSolution solution;
+        RootSolution? solution;
         try
         {
-            solution = SolutionDiscovery.Discover(workingDirectory);
+            solution = SolutionDiscovery.TryDiscover(workingDirectory);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             return (false, ex.Message);
+        }
+
+        if (solution is null)
+        {
+            if (SolutionDiscovery.HasGodotProject(workingDirectory))
+            {
+                await onLine("Godot project without a .NET root solution; skipping dotnet test.");
+                return (true, null);
+            }
+
+            try
+            {
+                solution = SolutionDiscovery.Discover(workingDirectory);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                return (false, ex.Message);
+            }
         }
 
         var solutionName = Path.GetFileName(solution.Path);
