@@ -656,8 +656,8 @@ public partial class JobDetailViewModel : ReactiveObject, IHaveHeader, IDisposab
         if (destination.HasNoValue)
             return;
 
-        var source = ByteSource.FromAsyncStreamFactory(() =>
-            _client.OpenJobArtifactStreamAsync(Job.Id, artifact.RelativePath));
+        var source = ByteSource.FromAsyncStreamFactory(ct =>
+            _client.OpenJobArtifactStreamAsync(Job.Id, artifact.RelativePath, ct));
 
         var result = await destination.Value.SetContents(source);
         if (result.IsFailure)

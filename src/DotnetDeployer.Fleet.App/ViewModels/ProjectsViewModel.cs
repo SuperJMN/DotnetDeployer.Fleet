@@ -468,10 +468,13 @@ public partial class ProjectViewModel : ReactiveObject, IOpenable
             return;
 
         var file = pickResult.Value.Value;
-        await using var stream = file.ToStream();
-        using var buffer = new MemoryStream();
-        await stream.CopyToAsync(buffer);
-        var bytes = buffer.ToArray();
+        var content = await file.ReadAll();
+        if (content.IsFailure)
+        {
+            throw new InvalidOperationException(content.Error);
+        }
+
+        var bytes = content.Value;
 
         await _client.SetProjectIcon(Project.Id, bytes, file.Name);
         loadedIconProjectId = Project.Id;

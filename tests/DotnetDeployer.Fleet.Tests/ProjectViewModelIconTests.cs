@@ -71,7 +71,7 @@ public sealed class ProjectViewModelIconTests
         var client = new FleetApiClient(handler, handler);
         client.SetBaseAddress("http://localhost:5000");
         var picker = Substitute.For<IFileSystemPicker>();
-        var file = new NamedByteSource("icon.png", ByteSource.FromBytes(Png));
+        var file = new Resource("icon.png", ByteSource.FromBytes(Png));
         picker.PickForOpen(Arg.Any<FileTypeFilter[]>())
             .Returns(Task.FromResult(Result.Success(Maybe.From<INamedByteSource>(file))));
         var vm = new ProjectViewModel(

@@ -139,7 +139,7 @@ public sealed class CommandErrorReportingTests
         var picker = Substitute.For<IFileSystemPicker>();
         picker.PickForOpen(Arg.Any<FileTypeFilter[]>())
             .Returns(Task.FromResult(Result.Success(Maybe.From<INamedByteSource>(
-                new NamedByteSource("icon.png", ByteSource.FromBytes([1, 2, 3]))))));
+                new Resource("icon.png", ByteSource.FromBytes([1, 2, 3]))))));
         var project = Project(Api.Failing(), notifications, picker);
 
         await ExecuteIgnoringErrors(project.ChangeIconCommand);

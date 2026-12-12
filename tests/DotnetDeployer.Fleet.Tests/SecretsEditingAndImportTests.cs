@@ -141,7 +141,7 @@ public sealed class SecretsEditingAndImportTests
     }
 
     private static INamedByteSource EnvFileWith(string content) =>
-        new NamedByteSource("secrets.env", ByteSource.FromBytes(Encoding.UTF8.GetBytes(content)));
+        new Resource("secrets.env", ByteSource.FromBytes(Encoding.UTF8.GetBytes(content)));
 
     private static SecretsViewModel GlobalSecrets(SecretsApi api, ScriptedDialog dialog,
         IEnumerable<(string Name, string Value)> existing, INamedByteSource? envFile = null)
