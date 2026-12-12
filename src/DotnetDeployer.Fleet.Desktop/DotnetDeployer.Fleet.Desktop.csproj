@@ -10,6 +10,9 @@
     <Product>DotnetDeployer Fleet</Product>
     <AssemblyTitle>DotnetDeployer Fleet</AssemblyTitle>
     <Description>Coordinate DotnetDeployer builds and deployments across remote workers</Description>
+    <!-- Linux package metadata: the AppStream homepage and the reverse-DNS id that names the desktop entry -->
+    <PackageProjectUrl>https://github.com/SuperJMN/DotnetDeployer.Fleet</PackageProjectUrl>
+    <ApplicationId>io.github.superjmn.dotnetdeployer.fleet</ApplicationId>
     <ApplicationIcon>icon.ico</ApplicationIcon>
   </PropertyGroup>
 
