@@ -12,6 +12,8 @@ same `deployer.yaml` can run remotely or distributed across your own machines.
 
 Built on top of [DotnetDeployer](https://github.com/SuperJMN/DotnetDeployer).
 
+[![Sponsor](https://img.shields.io/badge/Sponsor-%E2%9D%A4-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/SuperJMN)
+
 </div>
 
 ---
@@ -67,6 +69,7 @@ You now have managed remote execution for DotnetDeployer. Add projects from the 
 - [API Reference](#api-reference)
 - [Development](#development)
 - [Running Tests](#running-tests)
+- [Sponsors](#sponsors)
 - [FAQ](docs/FAQ.md) — troubleshooting and common questions (Spanish)
 
 ---
@@ -789,6 +792,20 @@ NO_GUI=1 ./scripts/run-fleet.sh     # headless (no Desktop App)
 ```bash
 dotnet test DotnetDeployer.Fleet.slnx
 ```
+
+---
+
+## Sponsors
+
+DotnetDeployer.Fleet is built and maintained by one independent developer. If it runs your builds, [sponsoring](https://github.com/sponsors/SuperJMN) keeps it maintained and moving forward.
+
+### 🏢 Company sponsors
+
+*Your company's logo could be here.* [Become a Company Sponsor](https://github.com/sponsors/SuperJMN/sponsorships?tier_id=695809)
+
+### 🚀 Backers
+
+*Your logo could be here.* [Become a Backer](https://github.com/sponsors/SuperJMN/sponsorships?tier_id=695808)
 
 ---
 
