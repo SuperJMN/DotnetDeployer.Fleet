@@ -25,6 +25,7 @@
 
     <ScrollViewer HorizontalScrollBarVisibility="Disabled">
         <BalancedWrapGrid Margin="16"
+                          VerticalAlignment="Top"
                           MinItemWidth="280"
                           HorizontalSpacing="8"
                           VerticalSpacing="8">
@@ -51,7 +52,7 @@
                                    IsVisible="{Binding Backend.Message, Converter={x:Static ObjectConverters.IsNotNull}}" />
                     </StackPanel>
                     <EnhancedButton Content="Change endpoint…"
-                                    Icon="{Icon mdi-swap-horizontal}"
+                                    Icon="{Icon ph:swap-duotone}"
                                     HorizontalAlignment="Left"
                                     Command="{Binding ChangeEndpointCommand}" />
                 </StackPanel>
@@ -85,7 +86,7 @@
                     <DockPanel IsVisible="{Binding Backend.VersionsDiffer}">
                         <ContentControl DockPanel.Dock="Left"
                                         Margin="0,0,6,0"
-                                        Content="{Icon mdi-alert}"
+                                        Content="{Icon ph:warning-fill}"
                                         IconOptions.Size="14"
                                         IconOptions.Fill="{DynamicResource ToneWarningBrush}"
                                         VerticalAlignment="Top" />
@@ -99,7 +100,7 @@
                 <StackPanel Spacing="12">
                     <TextBlock Text="Session" Classes="CardTitle" />
                     <EnhancedButton Content="Sign out"
-                                    Icon="{Icon mdi-logout}"
+                                    Icon="{Icon ph:sign-out-duotone}"
                                     Classes="Destructive"
                                     HorizontalAlignment="Left"
                                     Command="{Binding LogoutCommand}" />

@@ -6,6 +6,7 @@ using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
 using DotnetDeployer.Fleet.Api.Client;
 using DotnetDeployer.Fleet.App.Dialogs;
+using DotnetDeployer.Fleet.App.Icons;
 using DotnetDeployer.Fleet.App.Shell;
 using DotnetDeployer.Fleet.App.Theming;
 using DotnetDeployer.Fleet.App.ViewModels;
@@ -31,6 +32,7 @@ public class App : Application
     public override void OnFrameworkInitializationCompleted()
     {
         IconControlProviderRegistry.Register(new OptrisIconControlProvider(), asDefault: true);
+        IconControlProviderRegistry.Register(new PhosphorIconControlProvider());
         MenuItemSpaceActivation.Register();
 
         var logger = new LoggerConfiguration()

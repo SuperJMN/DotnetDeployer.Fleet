@@ -20,7 +20,7 @@ using DialogOption = Zafiro.Avalonia.Dialogs.Option;
 
 namespace DotnetDeployer.Fleet.App.ViewModels;
 
-[Section(name: "Projects", icon: "mdi-folder-outline", sortIndex: 0)]
+[Section(name: "Projects", icon: "ph:folder-open-duotone", sortIndex: 0)]
 public partial class ProjectsViewModel : ReactiveObject, IHaveHeader, IDisposable
 {
     private readonly IConnectedFleetClientContext clientContext;
@@ -113,8 +113,8 @@ public partial class ProjectsViewModel : ReactiveObject, IHaveHeader, IDisposabl
         _disposables.Add(AutoRefresh);
 
         Header = Observable.Return<object>(new SectionHeader("Projects",
-            new HeaderAction("Add Project", "mdi-plus", AddProjectCommand, isPrimary: true),
-            new HeaderAction("Refresh", "mdi-refresh", RefreshCommand)));
+            new HeaderAction("Add Project", "ph:plus-bold", AddProjectCommand, isPrimary: true),
+            new HeaderAction("Refresh", "ph:arrows-clockwise-duotone", RefreshCommand)));
     }
 
     internal IConnectedFleetClientContext ClientContext => clientContext;

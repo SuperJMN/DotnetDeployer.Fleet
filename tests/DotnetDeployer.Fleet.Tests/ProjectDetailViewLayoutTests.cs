@@ -13,7 +13,7 @@ public class ProjectDetailViewLayoutTests
             .Should()
             .NotContain("{Binding LogoutCommand}");
 
-        document.ToString().Should().NotContain("mdi-logout");
+        document.ToString().Should().NotContain("ph:sign-out-duotone");
     }
 
     [Fact]
@@ -31,7 +31,7 @@ public class ProjectDetailViewLayoutTests
             .ContainSingle()
             .Which.Attribute("Content")?.Value.Should().Be("Sign out");
 
-        document.ToString().Should().Contain("mdi-logout");
+        document.ToString().Should().Contain("ph:sign-out-duotone");
     }
 
     [Fact]
@@ -39,7 +39,7 @@ public class ProjectDetailViewLayoutTests
     {
         var source = File.ReadAllText(ProjectFilePath("ViewModels", "SettingsViewModel.cs"));
 
-        source.Should().Contain("[Section(name: \"Settings\", icon: \"mdi-cog-outline\", sortIndex: 4)]");
+        source.Should().Contain("[Section(name: \"Settings\", icon: \"ph:gear-six-duotone\", sortIndex: 4)]");
         source.Should().Contain("LogoutCommand = ReactiveCommand.CreateFromTask(bootstrapper.Logout)");
         source.Should().Contain("new SectionHeader(\"Settings\"");
     }
@@ -141,7 +141,7 @@ public class ProjectDetailViewLayoutTests
 
         var projectDetail = File.ReadAllText(ProjectFilePath("ViewModels", "ProjectDetailViewModel.cs"));
         projectDetail.Should().Contain("_navigator.Go(() => new ProjectSecretsViewModel(");
-        projectDetail.Should().Contain("new HeaderAction(\"Project Secrets\", \"mdi-key-outline\", OpenSecretsCommand)");
+        projectDetail.Should().Contain("new HeaderAction(\"Project Secrets\", \"ph:key-duotone\", OpenSecretsCommand)");
     }
 
     [Theory]

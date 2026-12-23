@@ -1,5 +1,6 @@
 using System.Windows.Input;
 using ReactiveUI;
+using Zafiro.UI;
 
 namespace DotnetDeployer.Fleet.App.ViewModels;
 
@@ -50,28 +51,36 @@ public sealed class SectionHeader : ReactiveObject
 
 public sealed class HeaderAction
 {
-    public HeaderAction(string text, string iconCode, ICommand command, bool isPrimary = false, bool isDestructive = false)
+    public HeaderAction(string text, string iconCode, ICommand command, bool isPrimary = false, bool isDestructive = false, bool isLabeled = false)
     {
         Text = text;
         IconCode = iconCode;
         Command = command;
         IsPrimary = isPrimary;
         IsDestructive = isDestructive;
+        IsLabeled = isLabeled;
     }
 
     public string Text { get; }
     public string IconCode { get; }
+    public IIcon Icon => new Icon(IconCode);
     public ICommand Command { get; }
     public bool IsPrimary { get; }
     public bool IsDestructive { get; }
+
+    /// <summary>Shows the text next to the icon in an action that is neither primary nor destructive.</summary>
+    public bool IsLabeled { get; }
+
     public bool IsPrimaryCommand => IsPrimary && !IsDestructive;
     public bool IsDestructiveCommand => IsDestructive;
-    public bool IsSecondaryCommand => !IsPrimary && !IsDestructive;
+    public bool IsLabeledCommand => IsLabeled && !IsPrimary && !IsDestructive;
+    public bool IsSecondaryCommand => !IsPrimary && !IsDestructive && !IsLabeled;
 
     public bool IsEquivalentTo(HeaderAction other) =>
         Text == other.Text
         && IconCode == other.IconCode
         && ReferenceEquals(Command, other.Command)
         && IsPrimary == other.IsPrimary
-        && IsDestructive == other.IsDestructive;
+        && IsDestructive == other.IsDestructive
+        && IsLabeled == other.IsLabeled;
 }

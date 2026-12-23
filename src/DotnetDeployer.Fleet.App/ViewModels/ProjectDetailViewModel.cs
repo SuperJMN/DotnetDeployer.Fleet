@@ -84,14 +84,14 @@ public partial class ProjectDetailViewModel : ReactiveObject, IHaveHeader, IDisp
         new(
             Project.Name,
             $"{Project.GitUrl} @ {Project.Branch}",
-            new HeaderAction("Queue Build", "mdi-package-variant-closed", BuildPackagesCommand, isPrimary: true),
-            // Deploying publishes and cannot be undone, so it gets the irreversible style instead of
-            // looking like Queue Build, which only produces packages.
-            new HeaderAction("Queue Deploy", "mdi-rocket-launch", DeployCommand, isDestructive: true),
-            new HeaderAction("Clear Jobs", "mdi-delete-sweep-outline", ClearFinishedJobsCommand),
-            new HeaderAction("Refresh", "mdi-refresh", RefreshCommand),
-            new HeaderAction("Project Secrets", "mdi-key-outline", OpenSecretsCommand),
-            new HeaderAction("Edit", "mdi-pencil", EditCommand));
+            // Deploying is what a project is opened for, so it leads. It publishes and cannot be undone,
+            // but DeployCommand always asks first, so the button itself does not need to look dangerous.
+            new HeaderAction("Queue Deploy", "ph:rocket-launch-duotone", DeployCommand, isPrimary: true),
+            new HeaderAction("Queue Build", "ph:package-duotone", BuildPackagesCommand, isLabeled: true),
+            new HeaderAction("Clear Jobs", "ph:broom-duotone", ClearFinishedJobsCommand),
+            new HeaderAction("Refresh", "ph:arrows-clockwise-duotone", RefreshCommand),
+            new HeaderAction("Project Secrets", "ph:key-duotone", OpenSecretsCommand),
+            new HeaderAction("Edit", "ph:pencil-simple-duotone", EditCommand));
 
     public ReactiveCommand<Unit, Maybe<Result>> RefreshCommand { get; }
     public ReactiveCommand<Unit, Maybe<Result>> DeployCommand { get; }

@@ -15,7 +15,7 @@ using Zafiro.UI.Shell.Utils;
 
 namespace DotnetDeployer.Fleet.App.ViewModels;
 
-[Section(name: "Workers", icon: "mdi-server", sortIndex: 2)]
+[Section(name: "Workers", icon: "ph:hard-drives-duotone", sortIndex: 2)]
 public partial class WorkersViewModel : ReactiveObject, IHaveHeader, IDisposable
 {
     private readonly IConnectedFleetClientContext clientContext;
@@ -77,7 +77,7 @@ public partial class WorkersViewModel : ReactiveObject, IHaveHeader, IDisposable
             }));
 
         Header = Observable.Return<object>(new SectionHeader("Workers",
-            new HeaderAction("Refresh", "mdi-refresh", RefreshCommand)));
+            new HeaderAction("Refresh", "ph:arrows-clockwise-duotone", RefreshCommand)));
     }
 
     public ReactiveCommand<Unit, Maybe<Result>> RefreshCommand { get; }
@@ -251,10 +251,10 @@ public partial class WorkerItemViewModel : ReactiveObject
 
     public IIcon StatusIcon => new Icon(Worker.Status switch
     {
-        Core.Domain.WorkerStatus.Online => "mdi-check-circle",
-        Core.Domain.WorkerStatus.Busy => "mdi-progress-wrench",
-        Core.Domain.WorkerStatus.Offline => "mdi-close-circle",
-        _ => "mdi-help-circle-outline"
+        Core.Domain.WorkerStatus.Online => "ph:check-circle-fill",
+        Core.Domain.WorkerStatus.Busy => "ph:wrench-duotone",
+        Core.Domain.WorkerStatus.Offline => "ph:x-circle-fill",
+        _ => "ph:question-duotone"
     });
 
     public Tone StatusTone => Worker.Status switch
