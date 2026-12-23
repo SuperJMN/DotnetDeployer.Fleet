@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-android</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <!-- Goo draws with Vulkan 1.3, which Android guarantees to apps from version 13. -->
+    <SupportedOSPlatformVersion>33</SupportedOSPlatformVersion>
+    <RuntimeIdentifiers>android-arm64;android-x64</RuntimeIdentifiers>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <!-- Its own id, so it installs next to the released app. -->
+    <ApplicationId>com.superjmn.dotnetfleet.goo</ApplicationId>
+    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <ApplicationTitle>Fleet (Goo)</ApplicationTitle>
+    <PublishTrimmed>false</PublishTrimmed>
+    <RunAOTCompilation>false</RunAOTCompilation>
+    <AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Goo.Android" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DotnetDeployer.Fleet.GooApp\DotnetDeployer.Fleet.GooApp.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AndroidResource Include="..\DotnetDeployer.Fleet.Android\Resources\mipmap-xxxhdpi\icon.png" Link="Resources\mipmap-xxxhdpi\icon.png" />
+    <AndroidResource Include="..\DotnetDeployer.Fleet.Android\Resources\drawable\tv_banner.xml" Link="Resources\drawable\tv_banner.xml" />
+    <AndroidResource Include="..\DotnetDeployer.Fleet.Android\Resources\drawable\splash_logo.png" Link="Resources\drawable\splash_logo.png" />
+    <AndroidResource Include="..\DotnetDeployer.Fleet.Android\Resources\values\colors.xml" Link="Resources\values\colors.xml" />
+  </ItemGroup>
+</Project>

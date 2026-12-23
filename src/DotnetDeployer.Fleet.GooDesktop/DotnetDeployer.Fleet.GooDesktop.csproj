@@ -4,7 +4,6 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <!-- Never published to NuGet: releases push every packable project. -->
     <IsPackable>false</IsPackable>
     <Product>DotnetDeployer Fleet (Goo)</Product>
     <AssemblyTitle>DotnetDeployer Fleet (Goo)</AssemblyTitle>
@@ -13,39 +12,11 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <InternalsVisibleTo Include="DotnetDeployer.Fleet.GooDesktop.Tests" />
-  </ItemGroup>
-
-  <ItemGroup>
+    <!-- Direct, because its build targets write the application id into this assembly. -->
     <PackageReference Include="Goo" />
-    <PackageReference Include="Goo.Widgets" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\DotnetDeployer.Fleet.Api.Client\DotnetDeployer.Fleet.Api.Client.csproj" />
-  </ItemGroup>
-
-  <!-- UI-toolkit-free code shared with the Avalonia app: same wording, same rules and same settings files. -->
-  <ItemGroup>
-    <Compile Include="..\DotnetDeployer.Fleet.App\ViewModels\AppTheme.cs" Link="Shared\AppTheme.cs" />
-    <Compile Include="..\DotnetDeployer.Fleet.App\ViewModels\EnvFile.cs" Link="Shared\EnvFile.cs" />
-    <Compile Include="..\DotnetDeployer.Fleet.App\ViewModels\IPackageTargetSelectionStore.cs" Link="Shared\IPackageTargetSelectionStore.cs" />
-    <Compile Include="..\DotnetDeployer.Fleet.App\ViewModels\ISettingsService.cs" Link="Shared\ISettingsService.cs" />
-    <Compile Include="..\DotnetDeployer.Fleet.App\ViewModels\JobDurationFormatter.cs" Link="Shared\JobDurationFormatter.cs" />
-    <Compile Include="..\DotnetDeployer.Fleet.App\ViewModels\JobNaming.cs" Link="Shared\JobNaming.cs" />
-    <Compile Include="..\DotnetDeployer.Fleet.App\ViewModels\JobStatusDisplay.cs" Link="Shared\JobStatusDisplay.cs" />
-    <Compile Include="..\DotnetDeployer.Fleet.App\ViewModels\LocalTimestampFormatter.cs" Link="Shared\LocalTimestampFormatter.cs" />
-    <Compile Include="..\DotnetDeployer.Fleet.App\ViewModels\PhaseNameFormatter.cs" Link="Shared\PhaseNameFormatter.cs" />
-    <Compile Include="..\DotnetDeployer.Fleet.App\ViewModels\ProjectFormState.cs" Link="Shared\ProjectFormState.cs" />
-    <Compile Include="..\DotnetDeployer.Fleet.App\ViewModels\ProjectSortOrder.cs" Link="Shared\ProjectSortOrder.cs" />
-    <Compile Include="..\DotnetDeployer.Fleet.App\ViewModels\RelativeTimeFormatter.cs" Link="Shared\RelativeTimeFormatter.cs" />
-    <Compile Include="..\DotnetDeployer.Fleet.App\ViewModels\SecretImport.cs" Link="Shared\SecretImport.cs" />
-    <Compile Include="..\DotnetDeployer.Fleet.App\ViewModels\Tone.cs" Link="Shared\Tone.cs" />
-    <Compile Include="..\DotnetDeployer.Fleet.App\ViewModels\VersionDisplay.cs" Link="Shared\VersionDisplay.cs" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <!-- Goo.targets reads Link, and MSBuild rejects items that never define it. -->
-    <GooAsset Include="Assets\**" Link="Assets\%(RecursiveDir)%(Filename)%(Extension)" />
+    <ProjectReference Include="..\DotnetDeployer.Fleet.GooApp\DotnetDeployer.Fleet.GooApp.csproj" />
   </ItemGroup>
 </Project>

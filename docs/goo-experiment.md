@@ -6,7 +6,7 @@ This refers to Goo 0.34.1 and Goo.Widgets 0.25.0. Goo 0.34.2 announces the featu
 
 ## What works
 
-`src/DotnetDeployer.Fleet.GooDesktop` covers sign in, projects, jobs, the job page with its live log, workers, secrets and settings, in light and dark. It was tried on Linux with Wayland and software Vulkan, with sample data.
+`src/DotnetDeployer.Fleet.GooApp`, opened by `GooDesktop` and `GooAndroid`, covers sign in, projects, jobs, the job page with its live log, workers, secrets and settings, in light and dark. It was tried on Linux with Wayland and software Vulkan, with sample data.
 
 Not tried: a real GPU, Windows, macOS, the file dialogs, and a deploy or package build that succeeds.
 
@@ -15,7 +15,7 @@ The layout adapts to the window, down to 360 × 360. `Viewport` holds the breakp
 ## What is missing
 
 - **Arrow keys and TV remote.** Arrows do not move focus between controls. From reading the packages, on Android Goo ignores the remote's centre button and Back only closes overlays. This was not run on Android.
-- **Android TV.** There is no Android project yet. Goo needs Android 13, Vulkan 1.3 and a 64-bit system. The TV that was checked has Android 14 and Vulkan 1.3 but runs only 32-bit apps, so Goo cannot run on it.
+- **Android TV.** `GooAndroid` builds for `arm64-v8a` and `x86_64` but has not been run yet. Goo needs Android 13, Vulkan 1.3 and a 64-bit system. The TV that was checked has Android 14 and Vulkan 1.3 but runs only 32-bit apps, so Goo cannot run on it.
 
 ## Requests filed with Goo
 
@@ -33,4 +33,4 @@ The layout adapts to the window, down to 360 × 360. `Viewport` holds the breakp
 
 1. Update to Goo 0.34.2 when it reaches NuGet.
 2. Add arrow-key focus with Goo's own directional navigation, and remember the focus of each page.
-3. Create the Android project, with 32-bit libraries, and try it on the TV.
+3. Add `android-arm` to `GooAndroid` and try it on the TV.

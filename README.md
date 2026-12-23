@@ -787,6 +787,8 @@ A second desktop app, drawn with [Goo](https://github.com/obselate/goo) instead 
 dotnet run --project src/DotnetDeployer.Fleet.GooDesktop
 ```
 
+`src/DotnetDeployer.Fleet.GooAndroid` opens the same app on Android 13 or later.
+
 Goo needs a Vulkan driver on Windows and Linux (Metal on macOS) and, on Linux, a Wayland session: it does not run on X11.
 
 ### One-Liner (everything at once)

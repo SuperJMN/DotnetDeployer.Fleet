@@ -49,8 +49,9 @@
     <PackageVersion Include="Serilog.Sinks.File" Version="6.0.0" />
     <PackageVersion Include="Serilog.Extensions.Hosting" Version="9.0.0" />
     <PackageVersion Include="Serilog.Settings.Configuration" Version="9.0.0" />
-    <!-- Goo (experimental desktop app) -->
+    <!-- Goo (experimental app) -->
     <PackageVersion Include="Goo" Version="0.34.1" />
+    <PackageVersion Include="Goo.Android" Version="0.34.1" />
     <PackageVersion Include="Goo.Widgets" Version="0.25.0" />
     <!-- Terminal log viewer -->
     <PackageVersion Include="AvaloniaTerminal" Version="1.0.0-alpha.14" />

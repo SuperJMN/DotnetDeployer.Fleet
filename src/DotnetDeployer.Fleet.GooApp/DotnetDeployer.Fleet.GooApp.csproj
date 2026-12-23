@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The Goo app itself. GooDesktop and GooAndroid only open its window. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Never published to NuGet: releases push every packable project. -->
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="DotnetDeployer.Fleet.GooApp.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Goo" />
+    <PackageReference Include="Goo.Widgets" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DotnetDeployer.Fleet.Api.Client\DotnetDeployer.Fleet.Api.Client.csproj" />
+  </ItemGroup>
+
+  <!-- UI-toolkit-free code shared with the Avalonia app: same wording, same rules and same settings files. -->
+  <ItemGroup>
+    <Compile Include="..\DotnetDeployer.Fleet.App\ViewModels\AppTheme.cs" Link="Shared\AppTheme.cs" />
+    <Compile Include="..\DotnetDeployer.Fleet.App\ViewModels\EnvFile.cs" Link="Shared\EnvFile.cs" />
+    <Compile Include="..\DotnetDeployer.Fleet.App\ViewModels\IPackageTargetSelectionStore.cs" Link="Shared\IPackageTargetSelectionStore.cs" />
+    <Compile Include="..\DotnetDeployer.Fleet.App\ViewModels\ISettingsService.cs" Link="Shared\ISettingsService.cs" />
+    <Compile Include="..\DotnetDeployer.Fleet.App\ViewModels\JobDurationFormatter.cs" Link="Shared\JobDurationFormatter.cs" />
+    <Compile Include="..\DotnetDeployer.Fleet.App\ViewModels\JobNaming.cs" Link="Shared\JobNaming.cs" />
+    <Compile Include="..\DotnetDeployer.Fleet.App\ViewModels\JobStatusDisplay.cs" Link="Shared\JobStatusDisplay.cs" />
+    <Compile Include="..\DotnetDeployer.Fleet.App\ViewModels\LocalTimestampFormatter.cs" Link="Shared\LocalTimestampFormatter.cs" />
+    <Compile Include="..\DotnetDeployer.Fleet.App\ViewModels\PhaseNameFormatter.cs" Link="Shared\PhaseNameFormatter.cs" />
+    <Compile Include="..\DotnetDeployer.Fleet.App\ViewModels\ProjectFormState.cs" Link="Shared\ProjectFormState.cs" />
+    <Compile Include="..\DotnetDeployer.Fleet.App\ViewModels\ProjectSortOrder.cs" Link="Shared\ProjectSortOrder.cs" />
+    <Compile Include="..\DotnetDeployer.Fleet.App\ViewModels\RelativeTimeFormatter.cs" Link="Shared\RelativeTimeFormatter.cs" />
+    <Compile Include="..\DotnetDeployer.Fleet.App\ViewModels\SecretImport.cs" Link="Shared\SecretImport.cs" />
+    <Compile Include="..\DotnetDeployer.Fleet.App\ViewModels\Tone.cs" Link="Shared\Tone.cs" />
+    <Compile Include="..\DotnetDeployer.Fleet.App\ViewModels\VersionDisplay.cs" Link="Shared\VersionDisplay.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Embedded because an Android package has no folder to read them from. -->
+    <EmbeddedResource Include="Assets\**" LogicalName="$([System.String]::Copy('Assets/%(RecursiveDir)%(Filename)%(Extension)').Replace('\', '/'))" WithCulture="false" />
+  </ItemGroup>
+</Project>
