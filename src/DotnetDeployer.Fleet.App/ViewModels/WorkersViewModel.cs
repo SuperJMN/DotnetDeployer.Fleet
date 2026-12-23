@@ -77,7 +77,7 @@ public partial class WorkersViewModel : ReactiveObject, IHaveHeader, IDisposable
             }));
 
         Header = Observable.Return<object>(new SectionHeader("Workers",
-            new HeaderAction("Refresh", "ph:arrows-clockwise-duotone", RefreshCommand)));
+            new HeaderAction("Refresh", "ph:arrows-clockwise-bold", RefreshCommand)));
     }
 
     public ReactiveCommand<Unit, Maybe<Result>> RefreshCommand { get; }

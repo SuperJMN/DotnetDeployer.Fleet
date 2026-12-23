@@ -89,7 +89,7 @@ public partial class ProjectDetailViewModel : ReactiveObject, IHaveHeader, IDisp
             new HeaderAction("Queue Deploy", "ph:rocket-launch-duotone", DeployCommand, isPrimary: true),
             new HeaderAction("Queue Build", "ph:package-duotone", BuildPackagesCommand, isLabeled: true),
             new HeaderAction("Clear Jobs", "ph:broom-duotone", ClearFinishedJobsCommand),
-            new HeaderAction("Refresh", "ph:arrows-clockwise-duotone", RefreshCommand),
+            new HeaderAction("Refresh", "ph:arrows-clockwise-bold", RefreshCommand),
             new HeaderAction("Project Secrets", "ph:key-duotone", OpenSecretsCommand),
             new HeaderAction("Edit", "ph:pencil-simple-duotone", EditCommand));
 

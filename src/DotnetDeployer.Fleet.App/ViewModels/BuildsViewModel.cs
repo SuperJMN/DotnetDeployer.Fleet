@@ -96,7 +96,7 @@ public partial class BuildsViewModel : ReactiveObject, IHaveHeader, IDisposable
         Header = Observable.Return<object>(new SectionHeader("Jobs",
             "Builds and deploys of all projects, newest first",
             new HeaderAction("Clear Jobs", "ph:broom-duotone", ClearFinishedJobsCommand),
-            new HeaderAction("Refresh", "ph:arrows-clockwise-duotone", RefreshCommand)));
+            new HeaderAction("Refresh", "ph:arrows-clockwise-bold", RefreshCommand)));
     }
 
     public ReactiveCommand<Unit, Maybe<Result>> RefreshCommand { get; }

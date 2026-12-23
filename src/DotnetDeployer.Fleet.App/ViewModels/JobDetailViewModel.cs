@@ -710,7 +710,7 @@ public partial class JobDetailViewModel : ReactiveObject, IHaveHeader, IDisposab
             actions.Add(new HeaderAction("Cancel", "ph:stop-circle-duotone", CancelJobCommand, isDestructive: true));
 
         actions.Add(new HeaderAction(DetailedLogButtonText, "ph:file-magnifying-glass-duotone", ToggleDetailedLogCommand));
-        actions.Add(new HeaderAction("Refresh", "ph:arrows-clockwise-duotone", RefreshCommand));
+        actions.Add(new HeaderAction("Refresh", "ph:arrows-clockwise-bold", RefreshCommand));
 
         return actions.ToArray();
     }

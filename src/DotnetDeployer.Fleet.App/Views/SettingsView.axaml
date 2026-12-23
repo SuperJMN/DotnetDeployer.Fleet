@@ -52,7 +52,7 @@
                                    IsVisible="{Binding Backend.Message, Converter={x:Static ObjectConverters.IsNotNull}}" />
                     </StackPanel>
                     <EnhancedButton Content="Change endpoint…"
-                                    Icon="{Icon ph:swap-duotone}"
+                                    Icon="{Icon ph:arrows-left-right-bold}"
                                     HorizontalAlignment="Left"
                                     Command="{Binding ChangeEndpointCommand}" />
                 </StackPanel>

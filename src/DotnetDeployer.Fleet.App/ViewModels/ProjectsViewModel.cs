@@ -114,7 +114,7 @@ public partial class ProjectsViewModel : ReactiveObject, IHaveHeader, IDisposabl
 
         Header = Observable.Return<object>(new SectionHeader("Projects",
             new HeaderAction("Add Project", "ph:plus-bold", AddProjectCommand, isPrimary: true),
-            new HeaderAction("Refresh", "ph:arrows-clockwise-duotone", RefreshCommand)));
+            new HeaderAction("Refresh", "ph:arrows-clockwise-bold", RefreshCommand)));
     }
 
     internal IConnectedFleetClientContext ClientContext => clientContext;

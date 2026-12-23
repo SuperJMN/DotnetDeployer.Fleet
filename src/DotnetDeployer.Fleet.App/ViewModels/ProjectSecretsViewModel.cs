@@ -54,7 +54,7 @@ public partial class ProjectSecretsViewModel : ReactiveObject, IHaveHeader, IDis
 
         Header = Observable.Return<object>(new SectionHeader("Project Secrets",
             $"{projectName} · overrides global secrets",
-            new HeaderAction("Refresh", "ph:arrows-clockwise-duotone", RefreshCommand)));
+            new HeaderAction("Refresh", "ph:arrows-clockwise-bold", RefreshCommand)));
     }
 
     public ReactiveCommand<Unit, Maybe<Result>> RefreshCommand { get; }
