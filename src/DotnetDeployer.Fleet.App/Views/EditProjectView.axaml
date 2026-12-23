@@ -53,7 +53,7 @@
                              MinWidth="180"
                              FlexPanel.Grow="1" />
                     <EnhancedButton Content="Clear"
-                                    Icon="{Icon mdi-close}"
+                                    Icon="{Icon ph:x-bold}"
                                     Classes="Destructive"
                                     Command="{Binding ClearTokenCommand}"
                                     IsEnabled="{Binding !IsBusy}"

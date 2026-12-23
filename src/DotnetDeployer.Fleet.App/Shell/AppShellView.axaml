@@ -19,6 +19,7 @@
                                 Background="Transparent"
                                 BorderThickness="0"
                                 Padding="0"
+                                MinHeight="0"
                                 HorizontalAlignment="Stretch"
                                 HorizontalContentAlignment="Stretch"
                                 Cursor="Hand"
@@ -44,7 +45,7 @@
                                     <Setter Property="VerticalAlignment" Value="Center" />
                                 </Style>
                             </StackPanel.Styles>
-                            <ContentControl Content="{Icon mdi-alert}"
+                            <ContentControl Content="{Icon ph:warning-fill}"
                                             IconOptions.Size="14"
                                             IconOptions.Fill="{DynamicResource ToneWarningBrush}"
                                             ToolTip.Tip="{Binding Backend.VersionMismatchMessage}"

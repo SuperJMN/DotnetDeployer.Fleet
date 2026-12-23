@@ -66,13 +66,13 @@ public sealed class JobPhaseRow : ReactiveObject
         StartedAt = phase.StartedAt;
         EndedSort = phase.EndedAt ?? DateTimeOffset.MaxValue;
         var (iconCode, phaseTone) = phase.EndedAt is null
-            ? ("mdi-progress-clock", Tone.Info)
+            ? ("ph:hourglass-medium-duotone", Tone.Info)
             : phase.Status switch
             {
-                PhaseStatus.Ok => ("mdi-check-circle", Tone.Success),
-                PhaseStatus.Fail => ("mdi-close-circle", Tone.Danger),
-                PhaseStatus.Waiting => ("mdi-progress-clock", Tone.Info),
-                _ => ("mdi-circle-small", Tone.Neutral)
+                PhaseStatus.Ok => ("ph:check-circle-fill", Tone.Success),
+                PhaseStatus.Fail => ("ph:x-circle-fill", Tone.Danger),
+                PhaseStatus.Waiting => ("ph:hourglass-medium-duotone", Tone.Info),
+                _ => ("ph:circle-dashed-bold", Tone.Neutral)
             };
         if (Icon.Source != iconCode)
             Icon = new Icon(iconCode);

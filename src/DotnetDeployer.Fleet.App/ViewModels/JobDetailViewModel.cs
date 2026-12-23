@@ -707,10 +707,10 @@ public partial class JobDetailViewModel : ReactiveObject, IHaveHeader, IDisposab
         var actions = new List<HeaderAction>();
 
         if (CanCancel)
-            actions.Add(new HeaderAction("Cancel", "mdi-stop-circle-outline", CancelJobCommand, isDestructive: true));
+            actions.Add(new HeaderAction("Cancel", "ph:stop-circle-duotone", CancelJobCommand, isDestructive: true));
 
-        actions.Add(new HeaderAction(DetailedLogButtonText, "mdi-text-box-search-outline", ToggleDetailedLogCommand));
-        actions.Add(new HeaderAction("Refresh", "mdi-refresh", RefreshCommand));
+        actions.Add(new HeaderAction(DetailedLogButtonText, "ph:file-magnifying-glass-duotone", ToggleDetailedLogCommand));
+        actions.Add(new HeaderAction("Refresh", "ph:arrows-clockwise-bold", RefreshCommand));
 
         return actions.ToArray();
     }

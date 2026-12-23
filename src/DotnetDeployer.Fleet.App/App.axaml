@@ -1,9 +1,9 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:misc="clr-namespace:Zafiro.Avalonia.Misc;assembly=Zafiro.Avalonia"
-             xmlns:icons="clr-namespace:Optris.Icons.Avalonia;assembly=Optris.Icons.Avalonia"
+             xmlns:phosphor="clr-namespace:DotnetDeployer.Fleet.App.Icons"
+             xmlns:navigation="clr-namespace:Zafiro.Avalonia.Controls.Navigation;assembly=Zafiro.Avalonia"
              xmlns:vm="clr-namespace:DotnetDeployer.Fleet.App.ViewModels"
-             xmlns:zac="clr-namespace:Zafiro.Avalonia.Controls;assembly=Zafiro.Avalonia"
              x:Class="DotnetDeployer.Fleet.App.App">
 
     <!-- Status colours per theme. Each tone has a foreground for text and icons, plus a
@@ -12,6 +12,9 @@
         <ResourceDictionary>
             <ResourceDictionary.ThemeDictionaries>
                 <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="NeutralButtonBrush" Color="#12000000" />
+                    <SolidColorBrush x:Key="IconAccentBrush" Color="#0078D7" />
+
                     <SolidColorBrush x:Key="ToneNeutralBrush" Color="#57606A" />
                     <SolidColorBrush x:Key="ToneInfoBrush" Color="#0969DA" />
                     <SolidColorBrush x:Key="ToneSuccessBrush" Color="#1A7F37" />
@@ -26,6 +29,9 @@
                     <SolidColorBrush x:Key="ToneDangerBorderBrush" Color="#FF8182" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="NeutralButtonBrush" Color="#1EFFFFFF" />
+                    <SolidColorBrush x:Key="IconAccentBrush" Color="#58A6FF" />
+
                     <SolidColorBrush x:Key="ToneNeutralBrush" Color="#8B949E" />
                     <SolidColorBrush x:Key="ToneInfoBrush" Color="#58A6FF" />
                     <SolidColorBrush x:Key="ToneSuccessBrush" Color="#3FB950" />
@@ -49,8 +55,59 @@
         <StyleInclude Source="avares://Zafiro.Avalonia.Dialogs/Styles.axaml" />
         <StyleInclude Source="avares://AvaloniaTerminal/Styles/Colors.axaml" />
 
-        <Style Selector="icons|Icon">
-            <Setter Property="FontSize" Value="14" />
+        <!-- Buttons and input fields share one height, so they line up wherever they sit side by side. -->
+        <Style Selector="EnhancedButton">
+            <Setter Property="MinHeight" Value="36" />
+            <Setter Property="Padding" Value="12,0" />
+            <Setter Property="IconOptions.Size" Value="20" />
+        </Style>
+        <!-- On a coloured button the whole icon takes the colour of the button's text. -->
+        <Style Selector="EnhancedButton.Primary, EnhancedButton.Destructive, EnhancedButton.Info">
+            <Setter Property="IconOptions.Fill" Value="{Binding $self.Foreground}" />
+        </Style>
+        <Style Selector="phosphor|PhosphorIcon">
+            <Setter Property="AccentBrush" Value="{DynamicResource IconAccentBrush}" />
+        </Style>
+        <!-- Icon-only buttons are squares of that height, whatever icon they carry. -->
+        <Style Selector="EnhancedButton.Icon">
+            <Setter Property="Width" Value="36" />
+            <Setter Property="Height" Value="36" />
+            <Setter Property="Padding" Value="0" />
+        </Style>
+        <Style Selector="EnhancedButton:not(.Primary):not(.Destructive):not(.Info):not(.Cancel):not(.Card)">
+            <Setter Property="Background" Value="{DynamicResource NeutralButtonBrush}" />
+        </Style>
+        <Style Selector="TextBox, NumericUpDown, ComboBox">
+            <Setter Property="MinHeight" Value="36" />
+        </Style>
+        <!-- Without this, the text of a field sticks to the top when the field is taller than its text. -->
+        <Style Selector="TextBox">
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="NumericUpDown">
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="MenuItem">
+            <Setter Property="IconOptions.Size" Value="18" />
+        </Style>
+        <Style Selector="SectionStrip">
+            <Setter Property="IconSize" Value="28" />
+        </Style>
+        <!-- The back button starts at the page's 16 px margin and is centred on the title and subtitle of the
+             section header (see its template below), also when the actions wrap under them. -->
+        <Style Selector="navigation|Frame /template/ Border#HeaderHost > DockPanel > Panel">
+            <Setter Property="VerticalAlignment" Value="Top" />
+        </Style>
+        <Style Selector="navigation|Frame /template/ EnhancedButton#BackButton">
+            <Setter Property="Margin" Value="16,15,-4,0" />
+            <Setter Property="Width" Value="36" />
+            <Setter Property="Height" Value="36" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Content">
+                <Template>
+                    <ContentControl Content="{Icon ph:arrow-left-bold}" />
+                </Template>
+            </Setter>
         </Style>
 
         <Style Selector="Frame">
@@ -123,30 +180,28 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate DataType="vm:HeaderAction">
                             <Panel>
-                                <!-- Primary: icon + text -->
-                                <zac:EnhancedButton Content="{Binding Text}"
-                                                    Command="{Binding Command}"
-                                                    Classes="Primary"
-                                                    IsVisible="{Binding IsPrimaryCommand}">
-                                    <zac:EnhancedButton.Icon>
-                                        <icons:Icon Value="{Binding IconCode}" />
-                                    </zac:EnhancedButton.Icon>
-                                </zac:EnhancedButton>
-                                <zac:EnhancedButton Content="{Binding Text}"
-                                                    Command="{Binding Command}"
-                                                    Classes="Destructive"
-                                                    IsVisible="{Binding IsDestructiveCommand}">
-                                    <zac:EnhancedButton.Icon>
-                                        <icons:Icon Value="{Binding IconCode}" />
-                                    </zac:EnhancedButton.Icon>
-                                </zac:EnhancedButton>
-                                <!-- Secondary: icon-only with tooltip and accessible name (icon as Content to bypass Zafiro 51.9.0 IconPresenter bug) -->
-                                <zac:EnhancedButton Command="{Binding Command}"
-                                                    ToolTip.Tip="{Binding Text}"
-                                                    AutomationProperties.Name="{Binding Text}"
-                                                    IsVisible="{Binding IsSecondaryCommand}">
-                                    <icons:Icon Value="{Binding IconCode}" />
-                                </zac:EnhancedButton>
+                                <!-- Icon and text -->
+                                <EnhancedButton Content="{Binding Text}"
+                                                Icon="{Binding Icon}"
+                                                Command="{Binding Command}"
+                                                Classes="Primary"
+                                                IsVisible="{Binding IsPrimaryCommand}" />
+                                <EnhancedButton Content="{Binding Text}"
+                                                Icon="{Binding Icon}"
+                                                Command="{Binding Command}"
+                                                Classes="Destructive"
+                                                IsVisible="{Binding IsDestructiveCommand}" />
+                                <EnhancedButton Content="{Binding Text}"
+                                                Icon="{Binding Icon}"
+                                                Command="{Binding Command}"
+                                                IsVisible="{Binding IsLabeledCommand}" />
+                                <!-- Icon only, with tooltip and accessible name -->
+                                <EnhancedButton Icon="{Binding Icon}"
+                                                Command="{Binding Command}"
+                                                Classes="Icon"
+                                                ToolTip.Tip="{Binding Text}"
+                                                AutomationProperties.Name="{Binding Text}"
+                                                IsVisible="{Binding IsSecondaryCommand}" />
                             </Panel>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>

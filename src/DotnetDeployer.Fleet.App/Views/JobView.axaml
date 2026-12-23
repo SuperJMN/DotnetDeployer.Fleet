@@ -8,6 +8,7 @@
 
     <!-- The whole row opens the job. Its parts wrap instead of clipping on narrow screens. -->
     <EnhancedButton Command="{Binding OpenCommand}"
+                    Classes="Card"
                     Background="{DynamicResource SystemControlBackgroundAltHighBrush}"
                     BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
                     BorderThickness="1"
@@ -26,7 +27,7 @@
                 <Image Source="{Binding ProjectIconBytes, Converter={x:Static converters:ProjectIconConverters.ByteArrayToBitmap}}"
                        Stretch="Uniform"
                        IsVisible="{Binding HasProjectIcon}" />
-                <ContentControl Content="{Icon mdi-application-outline}"
+                <ContentControl Content="{Icon ph:app-window-duotone}"
                                 IconOptions.Size="26"
                                 Opacity="0.65"
                                 HorizontalAlignment="Center"
