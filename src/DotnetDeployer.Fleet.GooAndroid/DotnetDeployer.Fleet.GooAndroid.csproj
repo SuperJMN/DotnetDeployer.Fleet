@@ -20,6 +20,9 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- Goo carries native libraries for desktop Linux, which NuGet also picks for Android and which
+         would replace the ones of Goo.Android. -->
+    <PackageReference Include="Goo" ExcludeAssets="native" />
     <PackageReference Include="Goo.Android" />
   </ItemGroup>
 
