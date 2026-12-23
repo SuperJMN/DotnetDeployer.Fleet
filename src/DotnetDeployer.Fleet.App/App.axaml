@@ -93,13 +93,19 @@
         <Style Selector="SectionStrip">
             <Setter Property="IconSize" Value="28" />
         </Style>
+        <!-- The back button starts at the page's 16 px margin and is centred on the title and subtitle of the
+             section header (see its template below), also when the actions wrap under them. -->
+        <Style Selector="navigation|Frame /template/ Border#HeaderHost > DockPanel > Panel">
+            <Setter Property="VerticalAlignment" Value="Top" />
+        </Style>
         <Style Selector="navigation|Frame /template/ EnhancedButton#BackButton">
+            <Setter Property="Margin" Value="16,15,-4,0" />
             <Setter Property="Width" Value="36" />
             <Setter Property="Height" Value="36" />
             <Setter Property="Padding" Value="0" />
             <Setter Property="Content">
                 <Template>
-                    <ContentControl Content="{Icon ph:caret-left-bold}" />
+                    <ContentControl Content="{Icon ph:arrow-left-bold}" />
                 </Template>
             </Setter>
         </Style>
