@@ -2,12 +2,17 @@ namespace DotnetDeployer.Fleet.GooApp.Pages;
 
 internal sealed class ProjectsPage(FleetSession session) : Cell
 {
+    private readonly ElementHandle returnedFrom = new();
     private string search = "";
 
-    protected override void Mounted() => Every(TimeSpan.FromSeconds(1), () =>
+    protected override void Mounted()
     {
-        if (InFlight().Count > 0) Rebuild();
-    });
+        returnedFrom.ScrollIntoView();
+        Every(TimeSpan.FromSeconds(1), () =>
+        {
+            if (InFlight().Count > 0) Rebuild();
+        });
+    }
 
     protected override Blob Build()
     {
@@ -93,6 +98,7 @@ internal sealed class ProjectsPage(FleetSession session) : Cell
         {
             Key = job.Id.ToString(),
             OnClick = () => session.Go(new JobRoute(job.Id, new SectionRoute(Section.Projects))),
+            AutoFocus = session.ReturnedFrom == job.Id,
             FlexDirection = FlexDirection.Column,
             AlignItems = AlignItems.Stretch,
             Gap = 10,
@@ -159,6 +165,8 @@ internal sealed class ProjectsPage(FleetSession session) : Cell
                 new Button
                 {
                     OnClick = () => session.Go(new ProjectRoute(project.Id)),
+                    AutoFocus = session.ReturnedFrom == project.Id,
+                    Handle = session.ReturnedFrom == project.Id ? returnedFrom : null,
                     AccessibilityName = $"Open {project.Name}",
                     FlexGrow = 1,
                     FlexShrink = 1,

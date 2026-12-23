@@ -10,10 +10,7 @@ namespace DotnetDeployer.Fleet.GooAndroid;
     MainLauncher = true,
     Exported = true,
     LaunchMode = LaunchMode.SingleTop,
-    ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.ScreenLayout
-                         | ConfigChanges.SmallestScreenSize | ConfigChanges.Density | ConfigChanges.UiMode
-                         | ConfigChanges.FontScale | ConfigChanges.Locale | ConfigChanges.LayoutDirection
-                         | ConfigChanges.Keyboard | ConfigChanges.KeyboardHidden | ConfigChanges.Navigation)]
+    ConfigurationChanges = HandledConfigChanges)]
 [IntentFilter([Intent.ActionMain], Categories = [Intent.CategoryLeanbackLauncher])]
 public sealed class MainActivity : GooActivity
 {

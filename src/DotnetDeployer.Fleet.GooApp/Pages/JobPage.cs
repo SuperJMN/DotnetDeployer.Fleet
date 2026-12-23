@@ -7,6 +7,7 @@ internal sealed class JobPage(FleetSession session, JobRoute route) : Cell
     private const string LogTab = "log";
     private static readonly TimeSpan PhaseRefreshPeriod = TimeSpan.FromSeconds(2);
 
+    private readonly ElementHandle overview = new();
     private DeploymentJob? job;
     private IReadOnlyList<JobPhase>? phases;
     private IReadOnlyList<PackageArtifact> artifacts = [];
@@ -47,7 +48,7 @@ internal sealed class JobPage(FleetSession session, JobRoute route) : Cell
             MinHeight = 0,
             Children =
             [
-                Ui.Header(viewport, $"{session.ProjectName(job.ProjectId)} · {JobNaming.Title(job)}", null, session.GoBack,
+                Ui.Header(viewport, $"{session.ProjectName(job.ProjectId)} · {JobNaming.Title(job)}", null, Ui.BackButton(session),
                     JobActions.IsCancelable(job) ? Ui.Button("Cancel job", ConfirmCancel, Icons.Stop) : null),
                 new Column
                 {
@@ -78,9 +79,10 @@ internal sealed class JobPage(FleetSession session, JobRoute route) : Cell
         new TabBar([new NavigationItem { Id = OverviewTab, Label = "Overview" }, new NavigationItem { Id = LogTab, Label = "Log" }], tab, id => tab = id),
         tab == LogTab
             ? Log()
-            : new Column
+            : ArrowScroll.Over(session, overview, "Overview", new Column
             {
                 Key = OverviewTab,
+                Handle = overview,
                 FlexGrow = 1,
                 FlexShrink = 1,
                 FlexBasis = 0,
@@ -88,7 +90,7 @@ internal sealed class JobPage(FleetSession session, JobRoute route) : Cell
                 Gap = 16,
                 OverflowY = Overflow.Scroll,
                 Children = Ui.Children(Facts(current), Error(current), TimelinePanel(viewport, null), artifacts.Count == 0 ? null : ArtifactsPanel())
-            }
+            })
     ];
 
     private Blob Log() => Mount(() => new LogView(session, route.JobId, OnLogEnded), LogTab);

@@ -4,13 +4,14 @@ namespace DotnetDeployer.Fleet.GooApp.Pages;
 internal static class JobList
 {
 
-    public static Blob Of(FleetSession session, Viewport viewport, IReadOnlyList<DeploymentJob> jobs, bool showProject, Route from)
+    public static Blob Of(FleetSession session, Viewport viewport, IReadOnlyList<DeploymentJob> jobs, bool showProject, Route from, ElementHandle handle)
     {
         var stacked = viewport.ContentWidth < (showProject ? 860 : 700);
         var rowHeight = stacked ? 62 : 54;
         return new VirtualRows<DeploymentJob>(jobs, rowHeight, job => job.Id.ToString(), job => Row(session, job, showProject, from, stacked, rowHeight))
         {
             // A list keeps the row height it was created with.
+            Handle = handle,
             Key = stacked ? "stacked-jobs" : "jobs",
             Style = new Style
             {
@@ -26,12 +27,20 @@ internal static class JobList
         };
     }
 
+    /// <summary>Scrolls to the job the user comes back from, whose row may be out of sight.</summary>
+    public static void RevealReturnedFrom(FleetSession session, ElementHandle handle)
+    {
+        if (session.ReturnedFrom is { } jobId)
+            handle.ScrollToItem(jobId.ToString(), ScrollAlignment.Center, settle: false);
+    }
+
     private static Blob Row(FleetSession session, DeploymentJob job, bool showProject, Route from, bool stacked, double height)
     {
         var palette = Palette.Current;
         return new Button
         {
             OnClick = () => session.Go(new JobRoute(job.Id, from)),
+            AutoFocus = session.ReturnedFrom == job.Id,
             AccessibilityName = $"Open {JobNaming.Title(job)}",
             Width = Length.Percent(100),
             Height = height,

@@ -5,12 +5,17 @@ internal sealed class ProjectPage(FleetSession session, Guid projectId) : Cell
     private const string JobsTab = "jobs";
     private const string SecretsTab = "secrets";
 
+    private readonly ElementHandle jobList = new();
     private string tab = JobsTab;
 
-    protected override void Mounted() => Every(TimeSpan.FromSeconds(1), () =>
+    protected override void Mounted()
     {
-        if (Jobs().Any(job => JobStatusDisplay.IsActive(job.Status))) Rebuild();
-    });
+        JobList.RevealReturnedFrom(session, jobList);
+        Every(TimeSpan.FromSeconds(1), () =>
+        {
+            if (Jobs().Any(job => JobStatusDisplay.IsActive(job.Status))) Rebuild();
+        });
+    }
 
     protected override Blob Build()
     {
@@ -29,7 +34,7 @@ internal sealed class ProjectPage(FleetSession session, Guid projectId) : Cell
             MinHeight = 0,
             Children =
             [
-                Ui.Header(viewport, project.Name, $"{project.GitUrl} @ {project.Branch} · {Polling(project)}", session.GoBack,
+                Ui.Header(viewport, project.Name, $"{project.GitUrl} @ {project.Branch} · {Polling(project)}", Ui.BackButton(session),
                     Ui.Button("Queue Build", () => session.QueueBuild(project), Icons.Package),
                     Ui.LaunchButton("Queue Deploy", () => session.ConfirmDeploy(project)),
                     ProjectMenu.For(session, project)),
@@ -72,7 +77,7 @@ internal sealed class ProjectPage(FleetSession session, Guid projectId) : Cell
             Ui.Muted("Latest jobs, oldest first. Taller bars took longer.", 12));
         history.Padding = 18;
         history.Gap = 10;
-        return [viewport.IsTiny ? null : history, JobList.Of(session, viewport, jobs, showProject: false, from)];
+        return [viewport.IsTiny ? null : history, JobList.Of(session, viewport, jobs, showProject: false, from, jobList)];
     }
 
     private IReadOnlyList<DeploymentJob> Jobs() =>

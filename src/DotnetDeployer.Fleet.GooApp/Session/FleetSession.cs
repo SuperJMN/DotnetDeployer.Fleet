@@ -64,14 +64,29 @@ internal sealed class FleetSession
 
     // ── Navigation ───────────────────────────────────────────────────────────
 
-    public void Go(Route route) => Route.Value = route;
+    /// <summary>The project or job that going back has just left. Its row takes the focus again.</summary>
+    public Guid? ReturnedFrom { get; private set; }
+
+    /// <summary>Whether the focused area uses up and down to scroll instead of moving the focus.</summary>
+    public bool ScrollsWithArrows { get; set; }
+
+    public bool CanGoBack => Route.Value is not SectionRoute;
+
+    public void Go(Route route) => Show(route, null);
 
     public void GoBack()
     {
         if (Route.Value is JobRoute job)
-            Go(job.From);
-        else if (Route.Value is ProjectRoute)
-            Go(new SectionRoute(Section.Projects));
+            Show(job.From, job.JobId);
+        else if (Route.Value is ProjectRoute project)
+            Show(new SectionRoute(Section.Projects), project.ProjectId);
+    }
+
+    private void Show(Route route, Guid? returnedFrom)
+    {
+        ReturnedFrom = returnedFrom;
+        ScrollsWithArrows = false;
+        Route.Value = route;
     }
 
     // ── Connection ───────────────────────────────────────────────────────────

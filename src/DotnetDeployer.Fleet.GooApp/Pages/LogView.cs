@@ -56,13 +56,13 @@ internal sealed partial class LogView(FleetSession session, Guid jobId, Action o
                 Toolbar(),
                 visible.Count == 0
                     ? Ui.Empty(lines.Count == 0 ? isStreaming ? "Waiting for the first line" : "This job left no log" : "No lines at this level", "")
-                    : new VirtualRows<LogRow>(visible, 20, row => row.Number.ToString(), LineOf)
+                    : ArrowScroll.Over(session, viewport, "Log lines", new VirtualRows<LogRow>(visible, 20, row => row.Number.ToString(), LineOf)
                     {
                         Handle = viewport,
                         FollowEnd = isStreaming,
                         Version = version,
                         Style = new Style { FlexGrow = 1, FlexShrink = 1, FlexBasis = 0, MinHeight = 0 }
-                    }
+                    })
             ]
         };
     }

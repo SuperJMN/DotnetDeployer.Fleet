@@ -2,12 +2,17 @@ namespace DotnetDeployer.Fleet.GooApp.Pages;
 
 internal sealed class JobsPage(FleetSession session) : Cell
 {
+    private readonly ElementHandle jobList = new();
     private string search = "";
 
-    protected override void Mounted() => Every(TimeSpan.FromSeconds(1), () =>
+    protected override void Mounted()
     {
-        if (session.Jobs.Value?.Any(job => JobStatusDisplay.IsActive(job.Status)) == true) Rebuild();
-    });
+        JobList.RevealReturnedFrom(session, jobList);
+        Every(TimeSpan.FromSeconds(1), () =>
+        {
+            if (session.Jobs.Value?.Any(job => JobStatusDisplay.IsActive(job.Status)) == true) Rebuild();
+        });
+    }
 
     protected override Blob Build()
     {
@@ -53,7 +58,7 @@ internal sealed class JobsPage(FleetSession session) : Cell
                 },
                 visible.Count == 0
                     ? Ui.Empty("No matching jobs", "No project, version or status contains the search text.")
-                    : JobList.Of(session, viewport, visible, showProject: true, new SectionRoute(Section.Jobs))
+                    : JobList.Of(session, viewport, visible, showProject: true, new SectionRoute(Section.Jobs), jobList)
             ]
         };
     }

@@ -4,7 +4,8 @@
     <OutputType>Exe</OutputType>
     <!-- Goo draws with Vulkan 1.3, which Android guarantees to apps from version 13. -->
     <SupportedOSPlatformVersion>33</SupportedOSPlatformVersion>
-    <RuntimeIdentifiers>android-arm64;android-x64</RuntimeIdentifiers>
+    <!-- Many Android TVs run a 32-bit system on a 64-bit processor. -->
+    <RuntimeIdentifiers>android-arm;android-arm64;android-x64</RuntimeIdentifiers>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <IsPackable>false</IsPackable>

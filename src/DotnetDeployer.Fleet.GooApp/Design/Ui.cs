@@ -130,13 +130,14 @@ internal static class Ui
         Children = Children(icon is null ? null : Icon(icon, 17, foreground), Label(text, 14, foreground, 500))
     };
 
-    public static Blob IconButton(SvgSource icon, string name, Action onClick, bool disabled = false)
+    public static Blob IconButton(SvgSource icon, string name, Action onClick, bool disabled = false, bool autoFocus = false)
     {
         var palette = Palette.Current;
         return new Tooltip(name, new Button
         {
             OnClick = onClick,
             Disabled = disabled,
+            AutoFocus = autoFocus,
             AccessibilityName = name,
             Width = 34,
             Height = 34,
@@ -154,6 +155,10 @@ internal static class Ui
             Children = [Icon(icon, 18, palette.Muted)]
         });
     }
+
+    /// <summary>It takes the focus when a page opens, unless the page is where the user was coming back to.</summary>
+    public static Blob BackButton(FleetSession session) =>
+        IconButton(Icons.Back, "Back", session.GoBack, autoFocus: session.ReturnedFrom is null);
 
     public static Style FocusRing() => new()
     {
@@ -199,7 +204,7 @@ internal static class Ui
     };
 
     /// <summary>A page's title and actions. The actions drop to their own line when the title needs the room.</summary>
-    public static Blob Header(Viewport viewport, string title, string? subtitle, Action? onBack, params Blob?[] actions) => new Row
+    public static Blob Header(Viewport viewport, string title, string? subtitle, Blob? back, params Blob?[] actions) => new Row
     {
         FlexShrink = 0,
         FlexWrap = FlexWrap.Wrap,
@@ -216,7 +221,7 @@ internal static class Ui
                 FlexBasis = viewport.IsCompact ? 160 : 240,
                 MinWidth = 0,
                 Children = Children(
-                    onBack is null ? null : IconButton(Icons.Back, "Back", onBack),
+                    back,
                     new Column
                     {
                         FlexGrow = 1,

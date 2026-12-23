@@ -2,7 +2,7 @@
 
 Resumed on 2026-12-23 and kept on the branch `claude/project-thread-t0u7cj` ([PR 124](https://github.com/SuperJMN/DotnetDeployer.Fleet/pull/124)). The Avalonia app is still the one that is released.
 
-This refers to Goo 0.34.1 and Goo.Widgets 0.25.0. Goo 0.34.2 announces the features asked for below except the adaptive shell, and was not on NuGet yet on 2026-12-23.
+This refers to Goo 0.34.2 and Goo.Widgets 0.25.0.
 
 ## What works
 
@@ -12,12 +12,16 @@ Not tried: a real GPU, Windows, macOS, the file dialogs, and a deploy or package
 
 The layout adapts to the window, down to 360 × 360. `Viewport` holds the breakpoints: below 760 the sections move to the bottom, below 980 the rail loses its labels, and rows stack in two lines when their page has no room for columns. Where the panels of the job page do not fit, the log gets its own tab. A page keeps its state when the window is resized. It was checked at 360 × 640, 412 × 892, 800 × 600, 892 × 412, 960 × 540 and 1240 × 800.
 
+**Remote and keyboard.** Arrows move the focus with Goo's directional navigation, Enter or OK opens, and Back returns to the previous page with the focus on the row it was opened from. Widgets of Goo keep up and down for themselves in text fields, combo boxes and menu buttons, which would trap a remote, so `Shell` sees those keys first. The log and the job overview have nothing to focus, so `ArrowScroll` lets the arrows scroll them.
+
 ## What is missing
 
-- **Arrow keys and TV remote.** Arrows do not move focus between controls. From reading the packages, on Android Goo ignores the remote's centre button and Back only closes overlays. This was not run on Android.
-- **Android TV.** `GooAndroid` builds for `arm64-v8a` and `x86_64` but has not been run yet. Goo needs Android 13, Vulkan 1.3 and a 64-bit system. The TV that was checked has Android 14 and Vulkan 1.3 but runs only 32-bit apps, so Goo cannot run on it.
+- **Android.** `GooAndroid` builds for `armeabi-v7a`, `arm64-v8a` and `x86_64`, but has not been run yet. Goo needs Android 13 and Vulkan 1.3. The TV that was checked has Android 14, Vulkan 1.3 and a 32-bit system.
+- **Initial focus.** Opening the app focuses nothing until the first key.
 
 ## Requests filed with Goo
+
+Goo 0.34.2 includes the six filed in its own repository. The adaptive shell is still open.
 
 | Request | Issue |
 |---|---|
@@ -31,6 +35,5 @@ The layout adapts to the window, down to 360 × 360. `Viewport` holds the breakp
 
 ## Next steps
 
-1. Update to Goo 0.34.2 when it reaches NuGet.
-2. Add arrow-key focus with Goo's own directional navigation, and remember the focus of each page.
-3. Add `android-arm` to `GooAndroid` and try it on the TV.
+1. Install `GooAndroid` on the TV and check that it starts, draws and follows the remote.
+2. Try its APK on a 64-bit phone, with touch and the on-screen keyboard.

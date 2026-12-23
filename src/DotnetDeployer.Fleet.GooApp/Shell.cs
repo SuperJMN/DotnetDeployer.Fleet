@@ -3,9 +3,14 @@ namespace DotnetDeployer.Fleet.GooApp;
 /// <summary>The window's root: navigation, the current page and whatever is shown on top of it.</summary>
 internal sealed class Shell(FleetSession session) : Cell
 {
+    private bool ignoresPages;
+
     protected override void Mounted()
     {
         session.FileDialogOwner = Host;
+        Host.Input.DirectionalFocus = true;
+        Host.Input.PreviewKeyPressed += MoveFocus;
+        Host.RegisterNavigation(new NavigationHandler { CanGoBack = () => !ignoresPages && session.CanGoBack, OnBack = session.GoBack });
         Run(_ => session.Start());
         Every(FleetSession.RefreshPeriod, () => _ = session.Refresh());
     }
@@ -34,6 +39,48 @@ internal sealed class Shell(FleetSession session) : Cell
                 new ToastHost(session.Toasts.Value, session.Dismiss)
             ])
         };
+    }
+
+    /// <summary>
+    /// Text fields, combo boxes and menu buttons keep the arrows for themselves, which would trap a
+    /// remote in them. Here up and down always move the focus, and left and right do it once the
+    /// caret has nowhere to go. An open list or menu still gets its arrows.
+    /// </summary>
+    private bool MoveFocus(Key key, KeyModifiers modifiers)
+    {
+        if (modifiers != KeyModifiers.None || session.ScrollsWithArrows)
+            return false;
+
+        var editsText = Host.Input.EditsText;
+        return key switch
+        {
+            Key.Up when editsText || !HasOverlay() => Host.Input.MoveFocus(FocusDirection.Up),
+            Key.Down when editsText || !HasOverlay() => Host.Input.MoveFocus(FocusDirection.Down),
+            Key.Left when editsText => MoveCaretOrFocus(TextCommandKind.MoveLeft, FocusDirection.Left),
+            Key.Right when editsText => MoveCaretOrFocus(TextCommandKind.MoveRight, FocusDirection.Right),
+            _ => false
+        };
+    }
+
+    private bool MoveCaretOrFocus(TextCommandKind caret, FocusDirection focus)
+    {
+        var before = Host.Input.Selection;
+        Host.Input.Execute(new TextCommand(caret));
+        return Host.Input.Selection != before || Host.Input.MoveFocus(focus);
+    }
+
+    /// <summary>Going back closes an overlay before anything else, so Goo can tell whether there is one.</summary>
+    private bool HasOverlay()
+    {
+        ignoresPages = true;
+        try
+        {
+            return Host.CanNavigateBack;
+        }
+        finally
+        {
+            ignoresPages = false;
+        }
     }
 
     /// <summary>What a phone's bars, cutout and on-screen keyboard cover.</summary>
