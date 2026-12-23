@@ -14,10 +14,12 @@ internal sealed class Shell(FleetSession session) : Cell
     {
         Host.ThemeMode = FleetTheme.ModeOf(session.Theme.Value);
 
-        return new Row
+        return new Container
         {
             Width = Length.Percent(100),
             Height = Length.Percent(100),
+            // Only the direction changes, so a page keeps its state when the window is resized.
+            FlexDirection = Viewport.Of(Host).IsCompact ? FlexDirection.ColumnReverse : FlexDirection.Row,
             BackgroundColor = Palette.Current.Canvas,
             Children = Ui.Children(
             [
@@ -39,7 +41,7 @@ internal sealed class Shell(FleetSession session) : Cell
         FlexShrink = 1,
         FlexBasis = 0,
         MinWidth = 0,
-        Height = Length.Percent(100),
+        MinHeight = 0,
         Children = Ui.Children(ConnectionBanner(), Page())
     };
 
@@ -78,6 +80,7 @@ internal sealed class Shell(FleetSession session) : Cell
     private static Blob Centered(Blob content) => new Column
     {
         Width = Length.Percent(100),
+        Height = Length.Percent(100),
         JustifyContent = JustifyContent.Center,
         AlignItems = AlignItems.Center,
         Children = [content]

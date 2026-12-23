@@ -6,6 +6,7 @@ internal sealed class SettingsPage(FleetSession session) : Cell
 {
     protected override Blob Build()
     {
+        var viewport = Viewport.Of(Host);
         var failing = session.ConnectionError.Value;
         var palette = Palette.Current;
         return new Column
@@ -14,8 +15,8 @@ internal sealed class SettingsPage(FleetSession session) : Cell
             MinHeight = 0,
             Children =
             [
-                Ui.Header("Settings", null, null),
-                Ui.Scroll(
+                Ui.Header(viewport, "Settings", null, null),
+                Ui.Scroll(viewport,
                     Group("Appearance",
                         Setting("Theme", new ToggleGroup(
                             Enum.GetNames<AppTheme>().Select(name => new ToggleOption(name, name)).ToList(),
@@ -66,11 +67,16 @@ internal sealed class SettingsPage(FleetSession session) : Cell
         return panel;
     }
 
-    private static Blob Setting(string name, Blob value) => new Row
+    private static Blob Setting(string name, Blob value)
     {
-        Gap = 24,
-        AlignItems = AlignItems.Center,
-        JustifyContent = JustifyContent.SpaceBetween,
-        Children = [Ui.Muted(name, 14), value]
-    };
+        var label = Ui.Muted(name, 14);
+        label.FlexShrink = 0;
+        return new Row
+        {
+            Gap = 24,
+            AlignItems = AlignItems.Center,
+            JustifyContent = JustifyContent.SpaceBetween,
+            Children = [label, value]
+        };
+    }
 }

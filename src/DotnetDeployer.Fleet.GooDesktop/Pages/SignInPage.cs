@@ -31,12 +31,17 @@ internal sealed class SignInPage : Cell
             Width = Length.Percent(100),
             Height = Length.Percent(100),
             AlignItems = AlignItems.Center,
-            JustifyContent = JustifyContent.Center,
+            Padding = 16,
+            OverflowY = Overflow.Scroll,
             Children =
             [
+                // Spacers centre the card and, unlike centring it, give way when it has to scroll.
+                Ui.Spacer(),
                 new Column
                 {
+                    FlexShrink = 0,
                     Width = 380,
+                    MaxWidth = Length.Percent(100),
                     BackgroundColor = palette.Panel,
                     BorderColor = palette.Border,
                     BorderWidth = 1,
@@ -74,7 +79,8 @@ internal sealed class SignInPage : Cell
                                 Ui.Button(isBusy ? "Signing in…" : "Sign in", Submit, primary: true, disabled: !CanSubmit))
                         }
                     ]
-                }
+                },
+                Ui.Spacer()
             ]
         };
     }

@@ -7,6 +7,7 @@ internal sealed class WorkersPage(FleetSession session) : Cell
 {
     protected override Blob Build()
     {
+        var viewport = Viewport.Of(Host);
         var workers = session.Workers.Value;
         return new Column
         {
@@ -14,13 +15,13 @@ internal sealed class WorkersPage(FleetSession session) : Cell
             MinHeight = 0,
             Children =
             [
-                Ui.Header("Workers", workers is null ? null : Summary(workers), null,
+                Ui.Header(viewport, "Workers", workers is null ? null : Summary(workers), null,
                     Ui.IconButton(Icons.Refresh, "Refresh", () => _ = session.Refresh())),
                 workers switch
                 {
                     null => Ui.Loading("Loading workers…"),
                     { Count: 0 } => Ui.Empty("No workers yet", "Run \"fleet worker\" on a machine to connect it to this coordinator."),
-                    _ => Ui.Scroll([.. InDisplayOrder(workers).Select(worker => Mount(worker, () => new WorkerCard(session), worker.Id.ToString()))])
+                    _ => Ui.Scroll(viewport, [.. InDisplayOrder(workers).Select(worker => Mount(worker, () => new WorkerCard(session), worker.Id.ToString()))])
                 }
             ]
         };
@@ -52,6 +53,8 @@ internal sealed class WorkerCard(FleetSession session) : Cell<WorkerInfo>
             new Row
             {
                 Gap = 12,
+                RowGap = 4,
+                FlexWrap = FlexWrap.Wrap,
                 AlignItems = AlignItems.Center,
                 Children = Ui.Children(
                     Ui.Icon(Icons.Workers, 22, palette.Muted),
@@ -156,7 +159,7 @@ internal sealed class WorkerCard(FleetSession session) : Cell<WorkerInfo>
     }
 
     private static Blob Fact(string name, string value, float minWidth = 0) =>
-        new Column { Gap = 2, MinWidth = minWidth, Children = [Ui.Muted(name, 12), Ui.Label(value)] };
+        new Column { Gap = 2, MinWidth = minWidth, Children = [Ui.Muted(name, 12), Ui.Label(value, wrap: true)] };
 
     private static string Machine(WorkerInfo worker)
     {

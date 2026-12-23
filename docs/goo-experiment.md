@@ -1,8 +1,8 @@
 # Goo desktop app: where the experiment stands
 
-Paused on 2026-12-22 and kept on the branch `claude/project-thread-t0u7cj` ([PR 124](https://github.com/SuperJMN/DotnetDeployer.Fleet/pull/124)). The Avalonia app is still the one that is released.
+Resumed on 2026-12-23 and kept on the branch `claude/project-thread-t0u7cj` ([PR 124](https://github.com/SuperJMN/DotnetDeployer.Fleet/pull/124)). The Avalonia app is still the one that is released.
 
-This refers to Goo 0.34.1 and Goo.Widgets 0.25.0. Check their changelogs before picking it up again.
+This refers to Goo 0.34.1 and Goo.Widgets 0.25.0. Goo 0.34.2 announces the features asked for below except the adaptive shell, and was not on NuGet yet on 2026-12-23.
 
 ## What works
 
@@ -10,9 +10,10 @@ This refers to Goo 0.34.1 and Goo.Widgets 0.25.0. Check their changelogs before 
 
 Not tried: a real GPU, Windows, macOS, the file dialogs, and a deploy or package build that succeeds.
 
+The layout adapts to the window, down to 360 × 360. `Viewport` holds the breakpoints: below 760 the sections move to the bottom, below 980 the rail loses its labels, and rows stack in two lines when their page has no room for columns. Where the panels of the job page do not fit, the log gets its own tab. A page keeps its state when the window is resized. It was checked at 360 × 640, 412 × 892, 800 × 600, 892 × 412, 960 × 540 and 1240 × 800.
+
 ## What is missing
 
-- **Responsive layout.** Only the navigation narrows, below 980, and the window cannot go below 760 × 520. At 960 × 540 the project list looks right. At 412 × 892 Projects, Jobs and the job page break.
 - **Arrow keys and TV remote.** Arrows do not move focus between controls. From reading the packages, on Android Goo ignores the remote's centre button and Back only closes overlays. This was not run on Android.
 - **Android TV.** There is no Android project yet. Goo needs Android 13, Vulkan 1.3 and a 64-bit system. The TV that was checked has Android 14 and Vulkan 1.3 but runs only 32-bit apps, so Goo cannot run on it.
 
@@ -30,7 +31,6 @@ Not tried: a real GPU, Windows, macOS, the file dialogs, and a deploy or package
 
 ## Next steps
 
-1. Review those issues and update the Goo packages.
-2. Make the app responsive: sections at the bottom on narrow windows, as Zafiro's `ShellView` does, and stacked rows in Projects, Jobs and the job page.
-3. Add arrow-key focus and remember the focus of each page. A trial with 14 buttons worked with Goo's public API: give each control an `ElementHandle`, handle `OnKeyDown` at the root, and focus the nearest `BorderBox` in the arrow's direction. Virtual lists need more work, because hidden rows are not mounted.
-4. Create the Android project and try it on a 64-bit phone. A 32-bit TV has to wait for goo#1132.
+1. Update to Goo 0.34.2 when it reaches NuGet.
+2. Add arrow-key focus with Goo's own directional navigation, and remember the focus of each page.
+3. Create the Android project, with 32-bit libraries, and try it on the TV.

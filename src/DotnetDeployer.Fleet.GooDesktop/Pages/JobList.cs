@@ -3,11 +3,15 @@ namespace DotnetDeployer.Fleet.GooDesktop.Pages;
 /// <summary>Jobs as rows that open them. The project column shows only where projects are mixed.</summary>
 internal static class JobList
 {
-    private const double RowHeight = 54;
 
-    public static Blob Of(FleetSession session, IReadOnlyList<DeploymentJob> jobs, bool showProject, Route from) =>
-        new VirtualRows<DeploymentJob>(jobs, RowHeight, job => job.Id.ToString(), job => Row(session, job, showProject, from))
+    public static Blob Of(FleetSession session, Viewport viewport, IReadOnlyList<DeploymentJob> jobs, bool showProject, Route from)
+    {
+        var stacked = viewport.ContentWidth < (showProject ? 860 : 700);
+        var rowHeight = stacked ? 62 : 54;
+        return new VirtualRows<DeploymentJob>(jobs, rowHeight, job => job.Id.ToString(), job => Row(session, job, showProject, from, stacked, rowHeight))
         {
+            // A list keeps the row height it was created with.
+            Key = stacked ? "stacked-jobs" : "jobs",
             Style = new Style
             {
                 FlexGrow = 1,
@@ -20,8 +24,9 @@ internal static class JobList
                 BorderRadius = 8
             }
         };
+    }
 
-    private static Blob Row(FleetSession session, DeploymentJob job, bool showProject, Route from)
+    private static Blob Row(FleetSession session, DeploymentJob job, bool showProject, Route from, bool stacked, double height)
     {
         var palette = Palette.Current;
         return new Button
@@ -29,7 +34,7 @@ internal static class JobList
             OnClick = () => session.Go(new JobRoute(job.Id, from)),
             AccessibilityName = $"Open {JobNaming.Title(job)}",
             Width = Length.Percent(100),
-            Height = RowHeight,
+            Height = height,
             Gap = 16,
             Padding = new Edges(0, 18),
             FlexDirection = FlexDirection.Row,
@@ -40,15 +45,54 @@ internal static class JobList
             Cursor = Cursor.Pointer,
             HoverStyle = new Style { BackgroundColor = palette.Text.WithOpacity(0.04) },
             FocusStyle = new Style { BackgroundColor = palette.Accent.WithOpacity(0.18) },
-            Children = Ui.Children(
-                showProject ? Ui.ProjectIcon(session, job.ProjectId, 28) : null,
-                showProject ? Grow(Ui.Label(session.ProjectName(job.ProjectId), 14, weight: 600)) : null,
-                Grow(Ui.Code(JobNaming.Name(job))),
-                Fixed(80, Ui.Muted(job.Kind == JobKind.PackageBuild ? "Packages" : "Deploy")),
-                Fixed(210, Ui.Status(job)),
-                Fixed(130, Ui.Muted(RelativeTimeFormatter.Format(job.FinishedAt ?? job.EnqueuedAt, DateTimeOffset.UtcNow))),
-                Fixed(64, Ui.Code(JobDurationFormatter.Format(job.GetElapsedDurationMs(DateTimeOffset.UtcNow)))))
+            Children = stacked ? StackedCells(session, job, showProject) : Cells(session, job, showProject)
         };
+    }
+
+    private static List<Blob> Cells(FleetSession session, DeploymentJob job, bool showProject) => Ui.Children(
+        showProject ? Ui.ProjectIcon(session, job.ProjectId, 28) : null,
+        showProject ? Grow(Ui.Label(session.ProjectName(job.ProjectId), 14, weight: 600)) : null,
+        Grow(Ui.Code(JobNaming.Name(job))),
+        Fixed(80, Ui.Muted(job.Kind == JobKind.PackageBuild ? "Packages" : "Deploy")),
+        Fixed(210, Ui.Status(job)),
+        Fixed(130, Ui.Muted(RelativeTimeFormatter.Format(job.FinishedAt ?? job.EnqueuedAt, DateTimeOffset.UtcNow))),
+        Fixed(64, Ui.Code(JobDurationFormatter.Format(job.GetElapsedDurationMs(DateTimeOffset.UtcNow)))));
+
+    /// <summary>The same facts in two lines, for a list too narrow for its columns.</summary>
+    private static List<Blob> StackedCells(FleetSession session, DeploymentJob job, bool showProject)
+    {
+        var now = DateTimeOffset.UtcNow;
+        var name = Ui.Code(JobNaming.Name(job), showProject ? 12 : 14);
+        var kind = job.Kind == JobKind.PackageBuild ? "Packages" : "Deploy";
+        var when = RelativeTimeFormatter.Format(job.FinishedAt ?? job.EnqueuedAt, now);
+        return Ui.Children(
+            showProject ? Ui.ProjectIcon(session, job.ProjectId, 32) : null,
+            new Column
+            {
+                FlexGrow = 1,
+                FlexShrink = 1,
+                FlexBasis = 0,
+                MinWidth = 0,
+                Gap = 2,
+                Children =
+                [
+                    new Row
+                    {
+                        Gap = 12,
+                        AlignItems = AlignItems.Center,
+                        Children = [Grow(showProject ? Ui.Label(session.ProjectName(job.ProjectId), 14, weight: 600) : name), Ui.Status(job)]
+                    },
+                    new Row
+                    {
+                        Gap = 12,
+                        AlignItems = AlignItems.Center,
+                        Children = Ui.Children(
+                            showProject ? Grow(name) : Grow(Ui.Muted(kind, 12)),
+                            Ui.Muted(when, 12),
+                            Ui.Code(JobDurationFormatter.Format(job.GetElapsedDurationMs(now)), 12))
+                    }
+                ]
+            });
     }
 
     private static Blob Grow(Blob content) => new Row { FlexGrow = 1, FlexShrink = 1, FlexBasis = 0, MinWidth = 0, Children = [content] };

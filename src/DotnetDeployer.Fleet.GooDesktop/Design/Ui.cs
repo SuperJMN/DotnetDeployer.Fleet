@@ -182,31 +182,40 @@ internal static class Ui
 
     public static Blob Spacer() => new Container { FlexGrow = 1 };
 
+    /// <summary>The space around a page's body. The header above already leaves its own.</summary>
+    public static Edges PagePadding(Viewport viewport) => new(0, viewport.Gutter, viewport.Gutter, viewport.Gutter);
+
     /// <summary>A page body that scrolls vertically.</summary>
-    public static Column Scroll(params Blob?[] children) => new()
+    public static Column Scroll(Viewport viewport, params Blob?[] children) => new()
     {
         FlexGrow = 1,
         FlexShrink = 1,
         FlexBasis = 0,
         MinHeight = 0,
         OverflowY = Overflow.Scroll,
-        Padding = new Edges(0, 28, 28, 28),
+        Padding = PagePadding(viewport),
         Gap = 16,
         Children = Children(children)
     };
 
-    public static Column Header(string title, string? subtitle, Action? onBack, params Blob?[] actions) => new()
+    /// <summary>A page's title and actions. The actions drop to their own line when the title needs the room.</summary>
+    public static Blob Header(Viewport viewport, string title, string? subtitle, Action? onBack, params Blob?[] actions) => new Row
     {
         FlexShrink = 0,
-        Padding = new Edges(22, 28, 18, 28),
-        Children =
-        [
+        FlexWrap = FlexWrap.Wrap,
+        Gap = 12,
+        AlignItems = AlignItems.Center,
+        Padding = viewport.IsCompact ? new Edges(16, viewport.Gutter, 14, viewport.Gutter) : new Edges(22, viewport.Gutter, 18, viewport.Gutter),
+        Children = Children(
             new Row
             {
                 Gap = 12,
                 AlignItems = AlignItems.Center,
+                FlexGrow = 1,
+                FlexShrink = 1,
+                FlexBasis = viewport.IsCompact ? 160 : 240,
+                MinWidth = 0,
                 Children = Children(
-                [
                     onBack is null ? null : IconButton(Icons.Back, "Back", onBack),
                     new Column
                     {
@@ -214,12 +223,12 @@ internal static class Ui
                         FlexShrink = 1,
                         FlexBasis = 0,
                         MinWidth = 0,
-                        Children = Children(Label(title, 24, weight: 600), subtitle is null ? null : Muted(subtitle))
-                    },
-                    .. actions
-                ])
-            }
-        ]
+                        Children = Children(
+                            Label(title, viewport.IsCompact ? 20 : 24, weight: 600),
+                            subtitle is null ? null : Muted(subtitle, wrap: viewport.IsCompact))
+                    })
+            },
+            actions.All(action => action is null) ? null : new Row { Gap = 12, FlexShrink = 0, AlignItems = AlignItems.Center, Children = Children(actions) })
     };
 
     public static Blob Empty(string title, string detail, Blob? action = null) => new Column

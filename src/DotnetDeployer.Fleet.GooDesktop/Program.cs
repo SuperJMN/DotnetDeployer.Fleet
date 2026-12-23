@@ -14,7 +14,7 @@ internal static class Program
         {
             Title = "DotnetDeployer Fleet",
             Size = new LayoutSize(1240, 800),
-            MinSize = new LayoutSize(760, 520),
+            MinSize = new LayoutSize(360, 360),
             Icon = Brand.Logo,
             Theme = FleetTheme.Create(),
             ThemeMode = FleetTheme.ModeOf(session.Theme.Value),

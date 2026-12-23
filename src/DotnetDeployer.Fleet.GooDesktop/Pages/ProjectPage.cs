@@ -21,6 +21,7 @@ internal sealed class ProjectPage(FleetSession session, Guid projectId) : Cell
                 : Ui.Empty("This project no longer exists", "It was deleted from the coordinator.", Ui.Button("Back to projects", session.GoBack));
         }
 
+        var viewport = Viewport.Of(Host);
         var jobs = Jobs();
         return new Column
         {
@@ -28,7 +29,7 @@ internal sealed class ProjectPage(FleetSession session, Guid projectId) : Cell
             MinHeight = 0,
             Children =
             [
-                Ui.Header(project.Name, $"{project.GitUrl} @ {project.Branch} · {Polling(project)}", session.GoBack,
+                Ui.Header(viewport, project.Name, $"{project.GitUrl} @ {project.Branch} · {Polling(project)}", session.GoBack,
                     Ui.Button("Queue Build", () => session.QueueBuild(project), Icons.Package),
                     Ui.LaunchButton("Queue Deploy", () => session.ConfirmDeploy(project)),
                     ProjectMenu.For(session, project)),
@@ -39,7 +40,7 @@ internal sealed class ProjectPage(FleetSession session, Guid projectId) : Cell
                     FlexBasis = 0,
                     MinHeight = 0,
                     Gap = 16,
-                    Padding = new Edges(0, 28, 28, 28),
+                    Padding = Ui.PagePadding(viewport),
                     Children = Ui.Children(
                     [
                         new Row
@@ -51,7 +52,7 @@ internal sealed class ProjectPage(FleetSession session, Guid projectId) : Cell
                                 Ui.Spacer(),
                                 tab == JobsTab ? Ui.Button("Clear Jobs", () => session.ConfirmClearJobs(project), Icons.Sweep) : null)
                         },
-                        .. tab == SecretsTab ? SecretsContent() : JobsContent(jobs)
+                        .. tab == SecretsTab ? SecretsContent() : JobsContent(viewport, jobs)
                     ])
                 }
             ]
@@ -60,18 +61,18 @@ internal sealed class ProjectPage(FleetSession session, Guid projectId) : Cell
 
     private Blob?[] SecretsContent() => [Mount(() => new SecretsEditor(session, projectId), "secrets")];
 
-    private Blob?[] JobsContent(IReadOnlyList<DeploymentJob> jobs)
+    private Blob?[] JobsContent(Viewport viewport, IReadOnlyList<DeploymentJob> jobs)
     {
         if (jobs.Count == 0)
             return [Ui.Empty("No builds or deployments yet", "Use Queue Deploy or Queue Build above to enqueue the first run.")];
 
         var from = new ProjectRoute(projectId);
         var history = Ui.Panel(
-            RunHistory.Large(jobs, job => session.Go(new JobRoute(job.Id, from))),
+            RunHistory.Large(jobs, viewport.ContentWidth - 38, job => session.Go(new JobRoute(job.Id, from))),
             Ui.Muted("Latest jobs, oldest first. Taller bars took longer.", 12));
         history.Padding = 18;
         history.Gap = 10;
-        return [history, JobList.Of(session, jobs, showProject: false, from)];
+        return [viewport.IsTiny ? null : history, JobList.Of(session, viewport, jobs, showProject: false, from)];
     }
 
     private IReadOnlyList<DeploymentJob> Jobs() =>

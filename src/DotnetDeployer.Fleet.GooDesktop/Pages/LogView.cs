@@ -40,8 +40,6 @@ internal sealed partial class LogView(FleetSession session, Guid jobId, Action o
     protected override Blob Build()
     {
         var palette = Palette.Current;
-        var matches = search.Length == 0 ? 0 : visible.Count(IsMatch);
-
         return new Column
         {
             FlexGrow = 1,
@@ -55,53 +53,7 @@ internal sealed partial class LogView(FleetSession session, Guid jobId, Action o
             Overflow = Overflow.Hidden,
             Children =
             [
-                new Row
-                {
-                    Gap = 10,
-                    FlexShrink = 0,
-                    AlignItems = AlignItems.Center,
-                    Padding = new Edges(8, 10, 8, 18),
-                    BorderWidth = new Edges(0, 0, 1, 0),
-                    BorderColor = palette.Border,
-                    Children = Ui.Children(
-                        Ui.Title("Log"),
-                        Ui.Muted(search.Length > 0 ? matches == 1 ? "1 match" : $"{matches} matches" : $"{visible.Count} lines"),
-                        isStreaming ? new Spinner { Size = 14 } : null,
-                        Ui.Spacer(),
-                        new Container
-                        {
-                            Width = 220,
-                            FlexShrink = 1,
-                            Children =
-                            [
-                                new TextField(search, OnSearch, "Find in log")
-                                {
-                                    AccessibilityName = "Find in log",
-                                    Clearable = true,
-                                    OnSubmit = _ => NextMatch()
-                                }
-                            ]
-                        },
-                        Ui.IconButton(Icons.Next, "Next match", NextMatch, disabled: matches == 0),
-                        new Container
-                        {
-                            Width = 180,
-                            FlexShrink = 0,
-                            Children =
-                            [
-                                new ComboBox
-                                {
-                                    Items = Filters.Select(filter => new SelectionItem(filter.Minimum.ToString(), filter.Label)).ToList(),
-                                    SelectedId = minimum.ToString(),
-                                    OnSelect = OnFilter,
-                                    AccessibilityName = "Lines shown"
-                                }
-                            ]
-                        },
-                        Ui.IconButton(Icons.Alert, "Go to first error", FirstError, disabled: !visible.Any(IsError)),
-                        Ui.IconButton(Icons.Bottom, "Go to the end", () => viewport.ScrollToEnd()),
-                        Ui.IconButton(Icons.Copy, "Copy the whole log", Copy, disabled: lines.Count == 0))
-                },
+                Toolbar(),
                 visible.Count == 0
                     ? Ui.Empty(lines.Count == 0 ? isStreaming ? "Waiting for the first line" : "This job left no log" : "No lines at this level", "")
                     : new VirtualRows<LogRow>(visible, 20, row => row.Number.ToString(), LineOf)
@@ -114,6 +66,76 @@ internal sealed partial class LogView(FleetSession session, Guid jobId, Action o
             ]
         };
     }
+
+    private Blob Toolbar()
+    {
+        var palette = Palette.Current;
+        var matches = search.Length == 0 ? 0 : visible.Count(IsMatch);
+        var isNarrow = Viewport.Of(Host).ContentWidth < 760;
+
+        Blob?[] summary =
+        [
+            Ui.Title("Log"),
+            Ui.Muted(search.Length > 0 ? matches == 1 ? "1 match" : $"{matches} matches" : $"{visible.Count} lines"),
+            isStreaming ? new Spinner { Size = 14 } : null,
+            Ui.Spacer()
+        ];
+        Blob[] filters =
+        [
+            new Container
+            {
+                FlexGrow = isNarrow ? 1 : 0,
+                FlexShrink = 1,
+                FlexBasis = isNarrow ? 0 : 220,
+                MinWidth = 0,
+                Children =
+                [
+                    new TextField(search, OnSearch, "Find in log")
+                    {
+                        AccessibilityName = "Find in log",
+                        Clearable = true,
+                        OnSubmit = _ => NextMatch()
+                    }
+                ]
+            },
+            Ui.IconButton(Icons.Next, "Next match", NextMatch, disabled: matches == 0),
+            new Container
+            {
+                Width = isNarrow ? 150 : 180,
+                FlexShrink = 0,
+                Children =
+                [
+                    new ComboBox
+                    {
+                        Items = Filters.Select(filter => new SelectionItem(filter.Minimum.ToString(), filter.Label)).ToList(),
+                        SelectedId = minimum.ToString(),
+                        OnSelect = OnFilter,
+                        AccessibilityName = "Lines shown"
+                    }
+                ]
+            }
+        ];
+        Blob[] actions =
+        [
+            Ui.IconButton(Icons.Alert, "Go to first error", FirstError, disabled: !visible.Any(IsError)),
+            Ui.IconButton(Icons.Bottom, "Go to the end", () => viewport.ScrollToEnd()),
+            Ui.IconButton(Icons.Copy, "Copy the whole log", Copy, disabled: lines.Count == 0)
+        ];
+
+        return new Column
+        {
+            Gap = 8,
+            FlexShrink = 0,
+            Padding = isNarrow ? new Edges(8, 10, 10, 14) : new Edges(8, 10, 8, 18),
+            BorderWidth = new Edges(0, 0, 1, 0),
+            BorderColor = palette.Border,
+            Children = isNarrow
+                ? [ToolbarRow([.. summary, .. actions]), ToolbarRow([.. filters])]
+                : [ToolbarRow([.. summary, .. filters, .. actions])]
+        };
+    }
+
+    private static Blob ToolbarRow(params Blob?[] items) => new Row { Gap = 10, AlignItems = AlignItems.Center, Children = Ui.Children(items) };
 
     private Blob LineOf(LogRow row)
     {

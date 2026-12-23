@@ -11,6 +11,7 @@ internal sealed class JobsPage(FleetSession session) : Cell
 
     protected override Blob Build()
     {
+        var viewport = Viewport.Of(Host);
         var jobs = session.Jobs.Value;
         return new Column
         {
@@ -18,20 +19,20 @@ internal sealed class JobsPage(FleetSession session) : Cell
             MinHeight = 0,
             Children =
             [
-                Ui.Header("Jobs", "Builds and deploys of all projects, newest first", null,
+                Ui.Header(viewport, "Jobs", "Builds and deploys of all projects, newest first", null,
                     Ui.IconButton(Icons.Refresh, "Refresh", () => _ = session.Refresh()),
                     Ui.Button("Clear Jobs", () => session.ConfirmClearJobs(null), Icons.Sweep)),
                 jobs switch
                 {
                     null => Ui.Loading("Loading jobs…"),
                     { Count: 0 } => Ui.Empty("No jobs yet", "Queue a deploy or a build from a project and it will show up here."),
-                    _ => Content(jobs)
+                    _ => Content(viewport, jobs)
                 }
             ]
         };
     }
 
-    private Blob Content(IReadOnlyList<DeploymentJob> jobs)
+    private Blob Content(Viewport viewport, IReadOnlyList<DeploymentJob> jobs)
     {
         var visible = jobs.Where(Matches).ToList();
         return new Column
@@ -40,7 +41,7 @@ internal sealed class JobsPage(FleetSession session) : Cell
             FlexShrink = 1,
             FlexBasis = 0,
             MinHeight = 0,
-            Padding = new Edges(0, 28, 28, 28),
+            Padding = Ui.PagePadding(viewport),
             Gap = 16,
             Children =
             [
@@ -52,7 +53,7 @@ internal sealed class JobsPage(FleetSession session) : Cell
                 },
                 visible.Count == 0
                     ? Ui.Empty("No matching jobs", "No project, version or status contains the search text.")
-                    : JobList.Of(session, visible, showProject: true, new SectionRoute(Section.Jobs))
+                    : JobList.Of(session, viewport, visible, showProject: true, new SectionRoute(Section.Jobs))
             ]
         };
     }

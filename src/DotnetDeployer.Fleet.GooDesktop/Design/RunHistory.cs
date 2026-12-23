@@ -26,9 +26,9 @@ internal static class RunHistory
     }
 
     /// <summary>The large version of a project's page: every bar opens its job.</summary>
-    public static Blob Large(IReadOnlyList<DeploymentJob> newestFirst, Action<DeploymentJob> open)
+    public static Blob Large(IReadOnlyList<DeploymentJob> newestFirst, double width, Action<DeploymentJob> open)
     {
-        var jobs = Latest(newestFirst, 40);
+        var jobs = Latest(newestFirst, Math.Clamp((int)((width + 4) / 18), 1, 40));
         return new Row
         {
             Height = 72,

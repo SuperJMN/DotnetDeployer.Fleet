@@ -2,24 +2,28 @@ namespace DotnetDeployer.Fleet.GooDesktop.Pages;
 
 internal sealed class SecretsPage(FleetSession session) : Cell
 {
-    protected override Blob Build() => new Column
+    protected override Blob Build()
     {
-        FlexGrow = 1,
-        MinHeight = 0,
-        Children =
-        [
-            Ui.Header("Secrets", "Environment variables every project receives. A project's own secrets are on its page.", null),
-            new Column
-            {
-                FlexGrow = 1,
-                FlexShrink = 1,
-                FlexBasis = 0,
-                MinHeight = 0,
-                Padding = new Edges(0, 28, 28, 28),
-                Children = [Mount(() => new SecretsEditor(session, null), "global-secrets")]
-            }
-        ]
-    };
+        var viewport = Viewport.Of(Host);
+        return new Column
+        {
+            FlexGrow = 1,
+            MinHeight = 0,
+            Children =
+            [
+                Ui.Header(viewport, "Secrets", "Environment variables every project receives. A project's own secrets are on its page.", null),
+                new Column
+                {
+                    FlexGrow = 1,
+                    FlexShrink = 1,
+                    FlexBasis = 0,
+                    MinHeight = 0,
+                    Padding = Ui.PagePadding(viewport),
+                    Children = [Mount(() => new SecretsEditor(session, null), "global-secrets")]
+                }
+            ]
+        };
+    }
 }
 
 /// <summary>Lists and edits the global secrets or, given a project, that project's.</summary>
@@ -40,10 +44,12 @@ internal sealed class SecretsEditor(FleetSession session, Guid? projectId) : Cel
 
     protected override Blob Build()
     {
+        var stacked = Viewport.Of(Host).ContentWidth < 700;
         var form = Ui.Panel(new Row
         {
             Gap = 12,
             AlignItems = AlignItems.End,
+            FlexWrap = stacked ? FlexWrap.Wrap : FlexWrap.NoWrap,
             Children = Ui.Children(
                 Grow(new TextField(newName, value => newName = value, "NUGET_API_KEY") { Label = "Name" }),
                 Grow(new TextField(newValue, value => newValue = value) { Label = "Value", Password = true, RevealPassword = true, OnSubmit = _ => Add() }),
@@ -69,20 +75,21 @@ internal sealed class SecretsEditor(FleetSession session, Guid? projectId) : Cel
                     null => Ui.Loading("Loading secrets…"),
                     { Count: 0 } => Ui.Empty("No secrets yet", "Add one above, or import them from a .env file."),
                     _ => Ui.Panel([.. secrets.SelectMany((secret, index) => index == 0
-                        ? new[] { SecretRow(secret) }
-                        : [Ui.Divider(), SecretRow(secret)])])
+                        ? new[] { SecretRow(secret, stacked) }
+                        : [Ui.Divider(), SecretRow(secret, stacked)])])
                 }
             ]
         };
     }
 
-    private Blob SecretRow(Secret secret)
+    private Blob SecretRow(Secret secret, bool stacked)
     {
         var isEditing = editing == secret.Id;
         return new Row
         {
             Key = secret.Id.ToString(),
             Gap = 12,
+            FlexWrap = stacked && isEditing ? FlexWrap.Wrap : FlexWrap.NoWrap,
             MinHeight = 54,
             FlexShrink = 0,
             AlignItems = AlignItems.Center,
@@ -97,16 +104,24 @@ internal sealed class SecretsEditor(FleetSession session, Guid? projectId) : Cel
                 ]
                 :
                 [
-                    Grow(Ui.Code(secret.Name, 14)),
-                    Grow(Ui.Muted("••••••••")),
-                    Ui.Muted($"changed {RelativeTimeFormatter.Format(secret.UpdatedAt, DateTimeOffset.UtcNow)}"),
+                    .. SecretFacts(secret, stacked),
                     Ui.IconButton(Icons.Pencil, $"Edit {secret.Name}", () => Edit(secret)),
                     Ui.IconButton(Icons.Trash, $"Delete {secret.Name}", () => ConfirmDelete(secret))
                 ]
         };
     }
 
-    private static Blob Grow(Blob content) => new Column { FlexGrow = 1, FlexShrink = 1, FlexBasis = 0, MinWidth = 0, Children = [content] };
+    private static Blob[] SecretFacts(Secret secret, bool stacked)
+    {
+        var name = Ui.Code(secret.Name, 14);
+        var changed = Ui.Muted($"changed {RelativeTimeFormatter.Format(secret.UpdatedAt, DateTimeOffset.UtcNow)}");
+        return stacked
+            ? [Grow(name, changed)]
+            : [Grow(name), Grow(Ui.Muted("••••••••")), changed];
+    }
+
+    /// <summary>Takes the free width, and a line of its own where the row wraps and it would be left with too little.</summary>
+    private static Blob Grow(params Blob[] content) => new Column { FlexGrow = 1, FlexShrink = 1, FlexBasis = 200, MinWidth = 0, Children = [.. content] };
 
     private async Task Load()
     {

@@ -1,18 +1,29 @@
 namespace DotnetDeployer.Fleet.GooDesktop;
 
+/// <summary>The sections: a rail at the side or, where the window is narrow, a bar at the bottom.</summary>
 internal sealed class NavigationPane(FleetSession session) : Cell
 {
-    private const double CompactBelow = 980;
+    private static readonly (Section Section, SvgSource Icon)[] Sections =
+    [
+        (Section.Projects, Icons.Projects),
+        (Section.Jobs, Icons.Jobs),
+        (Section.Workers, Icons.Workers),
+        (Section.Secrets, Icons.Secrets),
+        (Section.Settings, Icons.Settings)
+    ];
 
     protected override Blob Build()
     {
         var palette = Palette.Current;
-        var metrics = Host.Metrics;
-        var compact = metrics.NativeWidth / metrics.UiScale < CompactBelow;
+        var viewport = Viewport.Of(Host);
+        if (viewport.IsCompact)
+            return BottomBar();
+
+        var compact = !viewport.HasLabelledRail;
 
         return new Column
         {
-            Width = compact ? 64 : 212,
+            Width = compact ? Viewport.NarrowRail : Viewport.WideRail,
             Height = Length.Percent(100),
             FlexShrink = 0,
             BackgroundColor = palette.Rail,
@@ -43,18 +54,64 @@ internal sealed class NavigationPane(FleetSession session) : Cell
                 {
                     Padding = new Edges(16, 10),
                     Gap = 2,
-                    Children =
-                    [
-                        Item(Section.Projects, Icons.Projects, session.Projects.Value?.Count, compact),
-                        Item(Section.Jobs, Icons.Jobs, session.Jobs.Value?.Count(job => JobStatusDisplay.IsActive(job.Status)), compact),
-                        Item(Section.Workers, Icons.Workers, null, compact),
-                        Item(Section.Secrets, Icons.Secrets, null, compact),
-                        Item(Section.Settings, Icons.Settings, null, compact)
-                    ]
+                    Children = [.. Sections.Select(item => Item(item.Section, item.Icon, CountOf(item.Section), compact))]
                 },
                 Ui.Spacer(),
                 Coordinator(compact)
             ]
+        };
+    }
+
+    private int? CountOf(Section section) => section switch
+    {
+        Section.Projects => session.Projects.Value?.Count,
+        Section.Jobs => session.Jobs.Value?.Count(job => JobStatusDisplay.IsActive(job.Status)),
+        _ => null
+    };
+
+    /// <summary>The sections within reach of a thumb. A lost connection still shows in the page's banner.</summary>
+    private Blob BottomBar()
+    {
+        var palette = Palette.Current;
+        return new Row
+        {
+            Width = Length.Percent(100),
+            FlexShrink = 0,
+            Padding = 6,
+            Gap = 4,
+            BackgroundColor = palette.Rail,
+            BorderWidth = new Edges(1, 0, 0, 0),
+            BorderColor = palette.Border,
+            Children = [.. Sections.Select(item => BottomItem(item.Section, item.Icon))]
+        };
+    }
+
+    private Blob BottomItem(Section section, SvgSource icon)
+    {
+        var palette = Palette.Current;
+        var selected = session.Route.Value.Section == section;
+        var color = selected ? palette.Text : palette.Muted;
+        return new Button
+        {
+            Key = section.ToString(),
+            OnClick = () => session.Go(new SectionRoute(section)),
+            Accessibility = new Accessibility { Role = AccessibilityRole.Button, Name = section.ToString(), Selected = selected },
+            Height = 52,
+            FlexGrow = 1,
+            FlexShrink = 1,
+            FlexBasis = 0,
+            MinWidth = 0,
+            Gap = 2,
+            Padding = 0,
+            BorderRadius = 8,
+            FlexDirection = FlexDirection.Column,
+            AlignItems = AlignItems.Center,
+            JustifyContent = JustifyContent.Center,
+            BackgroundColor = selected ? palette.Text.WithOpacity(0.1) : Color.Transparent,
+            Cursor = Cursor.Pointer,
+            HoverStyle = new Style { BackgroundColor = palette.Text.WithOpacity(selected ? 0.13 : 0.06) },
+            FocusStyle = Ui.FocusRing(),
+            Children = [Ui.Icon(icon, 22, color), Ui.Label(section.ToString(), 12, color, 500)]
         };
     }
 

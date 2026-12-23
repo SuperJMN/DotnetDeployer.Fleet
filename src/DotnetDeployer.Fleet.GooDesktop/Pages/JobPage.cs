@@ -3,6 +3,8 @@ namespace DotnetDeployer.Fleet.GooDesktop.Pages;
 /// <summary>One job: what it is doing or did, where its time went, what it produced and its log.</summary>
 internal sealed class JobPage(FleetSession session, JobRoute route) : Cell
 {
+    private const string OverviewTab = "overview";
+    private const string LogTab = "log";
     private static readonly TimeSpan PhaseRefreshPeriod = TimeSpan.FromSeconds(2);
 
     private DeploymentJob? job;
@@ -10,6 +12,7 @@ internal sealed class JobPage(FleetSession session, JobRoute route) : Cell
     private IReadOnlyList<PackageArtifact> artifacts = [];
     private bool isMissing;
     private bool isLoading;
+    private string tab = OverviewTab;
 
     private bool IsActive => job is not null && JobStatusDisplay.IsActive(job.Status);
 
@@ -37,13 +40,14 @@ internal sealed class JobPage(FleetSession session, JobRoute route) : Cell
                 : Ui.Loading("Loading job…");
         }
 
+        var viewport = Viewport.Of(Host);
         return new Column
         {
             FlexGrow = 1,
             MinHeight = 0,
             Children =
             [
-                Ui.Header($"{session.ProjectName(job.ProjectId)} · {JobNaming.Title(job)}", null, session.GoBack,
+                Ui.Header(viewport, $"{session.ProjectName(job.ProjectId)} · {JobNaming.Title(job)}", null, session.GoBack,
                     JobActions.IsCancelable(job) ? Ui.Button("Cancel job", ConfirmCancel, Icons.Stop) : null),
                 new Column
                 {
@@ -52,17 +56,44 @@ internal sealed class JobPage(FleetSession session, JobRoute route) : Cell
                     FlexBasis = 0,
                     MinHeight = 0,
                     Gap = 16,
-                    Padding = new Edges(0, 28, 28, 28),
-                    Children = Ui.Children(
-                        Facts(job),
-                        job.ErrorMessage is { Length: > 0 } error ? ErrorPanel(error) : null,
-                        TimelinePanel(),
-                        artifacts.Count == 0 ? null : ArtifactsPanel(),
-                        Mount(() => new LogView(session, route.JobId, OnLogEnded), "log"))
+                    Padding = Ui.PagePadding(viewport),
+                    Children = Ui.Children(viewport.IsCompact || viewport.IsShort ? Tabbed(job, viewport) : Stacked(job, viewport))
                 }
             ]
         };
     }
+
+    private Blob?[] Stacked(DeploymentJob current, Viewport viewport) =>
+    [
+        Facts(current),
+        Error(current),
+        TimelinePanel(viewport, Length.Percent(42)),
+        artifacts.Count == 0 ? null : ArtifactsPanel(),
+        Log()
+    ];
+
+    /// <summary>Where the panels do not fit one above the other, the log gets a tab of its own.</summary>
+    private Blob?[] Tabbed(DeploymentJob current, Viewport viewport) =>
+    [
+        new TabBar([new NavigationItem { Id = OverviewTab, Label = "Overview" }, new NavigationItem { Id = LogTab, Label = "Log" }], tab, id => tab = id),
+        tab == LogTab
+            ? Log()
+            : new Column
+            {
+                Key = OverviewTab,
+                FlexGrow = 1,
+                FlexShrink = 1,
+                FlexBasis = 0,
+                MinHeight = 0,
+                Gap = 16,
+                OverflowY = Overflow.Scroll,
+                Children = Ui.Children(Facts(current), Error(current), TimelinePanel(viewport, null), artifacts.Count == 0 ? null : ArtifactsPanel())
+            }
+    ];
+
+    private Blob Log() => Mount(() => new LogView(session, route.JobId, OnLogEnded), LogTab);
+
+    private static Blob? Error(DeploymentJob current) => current.ErrorMessage is { Length: > 0 } error ? ErrorPanel(error) : null;
 
     private Blob Facts(DeploymentJob current)
     {
@@ -103,7 +134,7 @@ internal sealed class JobPage(FleetSession session, JobRoute route) : Cell
         };
     }
 
-    private Blob TimelinePanel()
+    private Blob TimelinePanel(Viewport viewport, Length? maxHeight)
     {
         if (phases is null)
             return Ui.Loading("Loading phases…");
@@ -112,16 +143,20 @@ internal sealed class JobPage(FleetSession session, JobRoute route) : Cell
         if (bars.Count == 0)
             return Ui.Muted("This job has not reported any phase.");
 
-        var panel = Ui.Panel([.. bars.Select(PhaseRow)]);
-        panel.Padding = new Edges(12, 18);
-        panel.FlexShrink = 1;
-        panel.MaxHeight = Length.Percent(42);
-        panel.OverflowY = Overflow.Scroll;
+        var panel = Ui.Panel([.. bars.Select(bar => PhaseRow(bar, viewport))]);
+        panel.Padding = new Edges(12, viewport.IsCompact ? 14 : 18);
+        if (maxHeight is { } limit)
+        {
+            panel.FlexShrink = 1;
+            panel.MaxHeight = limit;
+            panel.OverflowY = Overflow.Scroll;
+        }
+
         return panel;
     }
 
     /// <summary>A phase placed where it happened, so gaps, overlaps and the slowest step stand out.</summary>
-    private static Blob PhaseRow(PhaseBar bar)
+    private static Blob PhaseRow(PhaseBar bar, Viewport viewport)
     {
         var palette = Palette.Current;
         var color = bar.IsOpen ? palette.Accent : bar.Phase.Status == PhaseStatus.Fail ? palette.Danger : palette.Success;
@@ -136,7 +171,7 @@ internal sealed class JobPage(FleetSession session, JobRoute route) : Cell
             [
                 new Row
                 {
-                    Width = 250,
+                    Width = viewport.IsCompact ? 150 : 250,
                     FlexShrink = 0,
                     Padding = new Edges(0, 0, 0, bar.Depth * 16),
                     Children = [Ui.Label(PhaseNameFormatter.Format(bar.Phase.Name), 13, bar.Depth == 0 ? palette.Text : palette.Muted)]

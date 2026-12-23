@@ -11,6 +11,7 @@ internal sealed class ProjectsPage(FleetSession session) : Cell
 
     protected override Blob Build()
     {
+        var viewport = Viewport.Of(Host);
         var projects = session.Projects.Value;
         return new Column
         {
@@ -18,7 +19,7 @@ internal sealed class ProjectsPage(FleetSession session) : Cell
             MinHeight = 0,
             Children =
             [
-                Ui.Header("Projects", projects is null ? null : Summary(projects), null,
+                Ui.Header(viewport, "Projects", projects is null ? null : Summary(projects), null,
                     Ui.IconButton(Icons.Refresh, "Refresh", () => _ = session.Refresh()),
                     Ui.Button("Add Project", () => session.EditProject(null), Icons.Plus, primary: true)),
                 projects switch
@@ -26,29 +27,32 @@ internal sealed class ProjectsPage(FleetSession session) : Cell
                     null => Ui.Loading("Loading projects…"),
                     { Count: 0 } => Ui.Empty("No projects yet", "Add the Git repository of a .NET solution to build and deploy it from Fleet.",
                         Ui.Button("Add Project", () => session.EditProject(null), Icons.Plus, primary: true)),
-                    _ => Content(projects)
+                    _ => Content(viewport, projects)
                 }
             ]
         };
     }
 
-    private Blob Content(IReadOnlyList<Project> projects)
+    private Blob Content(Viewport viewport, IReadOnlyList<Project> projects)
     {
         var jobs = (session.Jobs.Value ?? []).ToLookup(job => job.ProjectId);
         var visible = Sort(projects.Where(Matches), jobs).ToList();
         var inFlight = InFlight();
 
-        return Ui.Scroll(
-            inFlight.Count == 0 ? null : InFlightPanel(inFlight),
+        return Ui.Scroll(viewport,
+            inFlight.Count == 0 ? null : InFlightPanel(viewport, inFlight),
             new Row
             {
                 Gap = 12,
                 FlexShrink = 0,
+                FlexWrap = FlexWrap.Wrap,
                 Children =
                 [
                     new Container
                     {
                         FlexGrow = 1,
+                        FlexShrink = 1,
+                        FlexBasis = 240,
                         Children =
                         [
                             new TextField(search, value => search = value, "Search by name or repository")
@@ -61,8 +65,9 @@ internal sealed class ProjectsPage(FleetSession session) : Cell
                     },
                     new Container
                     {
-                        Width = 180,
+                        FlexGrow = viewport.IsCompact ? 1 : 0,
                         FlexShrink = 0,
+                        FlexBasis = 180,
                         Children =
                         [
                             new ComboBox
@@ -79,11 +84,11 @@ internal sealed class ProjectsPage(FleetSession session) : Cell
             visible.Count == 0
                 ? Ui.Empty("No matching projects", "No project name or repository contains the search text.")
                 : Ui.Panel([.. visible.SelectMany((project, index) => index == 0
-                    ? new[] { ProjectRow(project, jobs[project.Id].ToList()) }
-                    : [Ui.Divider(), ProjectRow(project, jobs[project.Id].ToList())])]));
+                    ? new[] { ProjectRow(viewport, project, jobs[project.Id].ToList()) }
+                    : [Ui.Divider(), ProjectRow(viewport, project, jobs[project.Id].ToList())])]));
     }
 
-    private Blob InFlightPanel(IReadOnlyList<DeploymentJob> jobs) => Ui.Panel(
+    private Blob InFlightPanel(Viewport viewport, IReadOnlyList<DeploymentJob> jobs) => Ui.Panel(
         [.. jobs.Select(job => (Blob)new Button
         {
             Key = job.Id.ToString(),
@@ -101,6 +106,8 @@ internal sealed class ProjectsPage(FleetSession session) : Cell
                 new Row
                 {
                     Gap = 12,
+                    RowGap = 4,
+                    FlexWrap = viewport.IsCompact ? FlexWrap.Wrap : FlexWrap.NoWrap,
                     AlignItems = AlignItems.Center,
                     Children = Ui.Children(
                         Ui.Label(session.ProjectName(job.ProjectId), 15, weight: 600),
@@ -114,9 +121,33 @@ internal sealed class ProjectsPage(FleetSession session) : Cell
             ]
         })]);
 
-    private Blob ProjectRow(Project project, IReadOnlyList<DeploymentJob> jobs)
+    private Blob ProjectRow(Viewport viewport, Project project, IReadOnlyList<DeploymentJob> jobs)
     {
         var palette = Palette.Current;
+        var stacked = viewport.ContentWidth < 760;
+        var identity = new Row
+        {
+            FlexGrow = stacked ? 0 : 1,
+            FlexShrink = 1,
+            FlexBasis = stacked ? Length.Auto : Length.Px(0),
+            MinWidth = 0,
+            Gap = 16,
+            AlignItems = AlignItems.Center,
+            Children =
+            [
+                Ui.ProjectIcon(session, project.Id),
+                new Column
+                {
+                    FlexGrow = 1,
+                    FlexShrink = 1,
+                    FlexBasis = 0,
+                    MinWidth = 0,
+                    Children = [Ui.Label(project.Name, 15, weight: 600), Ui.Muted(RepositoryOf(project))]
+                }
+            ]
+        };
+        Blob[] record = [RunHistory.Compact(jobs, stacked ? 10 : 16), LastDeploy(project)];
+
         return new Row
         {
             Key = project.Id.ToString(),
@@ -133,27 +164,16 @@ internal sealed class ProjectsPage(FleetSession session) : Cell
                     FlexShrink = 1,
                     FlexBasis = 0,
                     MinWidth = 0,
-                    FlexDirection = FlexDirection.Row,
-                    AlignItems = AlignItems.Center,
-                    Gap = 16,
-                    Padding = new Edges(12, 8, 12, 18),
+                    FlexDirection = stacked ? FlexDirection.Column : FlexDirection.Row,
+                    AlignItems = stacked ? AlignItems.Stretch : AlignItems.Center,
+                    Gap = stacked ? 10 : 16,
+                    Padding = new Edges(12, 8, 12, stacked ? 14 : 18),
                     BackgroundColor = Color.Transparent,
                     Cursor = Cursor.Pointer,
                     FocusStyle = Ui.FocusRing(),
-                    Children =
-                    [
-                        Ui.ProjectIcon(session, project.Id),
-                        new Column
-                        {
-                            FlexGrow = 1,
-                            FlexShrink = 1,
-                            FlexBasis = 0,
-                            MinWidth = 0,
-                            Children = [Ui.Label(project.Name, 15, weight: 600), Ui.Muted(RepositoryOf(project))]
-                        },
-                        RunHistory.Compact(jobs),
-                        LastDeploy(project)
-                    ]
+                    Children = stacked
+                        ? [identity, new Row { Gap = 16, AlignItems = AlignItems.Center, Children = [.. record] }]
+                        : [identity, .. record]
                 },
                 Ui.IconButton(Icons.Rocket, $"Queue deploy of {project.Name}", () => session.ConfirmDeploy(project)),
                 new Container { Margin = new Edges(0, 12, 0, 2), Children = [ProjectMenu.For(session, project)] }
@@ -164,7 +184,7 @@ internal sealed class ProjectsPage(FleetSession session) : Cell
     private static Blob LastDeploy(Project project)
     {
         if (project.LastDeployStatus is not { } status || project.LastDeployFinishedAt is not { } finishedAt)
-            return new Container { Width = 220, FlexShrink = 0, Children = [Ui.Muted("Never deployed")] };
+            return new Container { Width = 220, FlexShrink = 1, MinWidth = 0, Children = [Ui.Muted("Never deployed")] };
 
         var name = VersionDisplay.Visible(project.LastDeployVersion) is { Length: > 0 } version
             ? version
@@ -172,7 +192,8 @@ internal sealed class ProjectsPage(FleetSession session) : Cell
         return new Column
         {
             Width = 220,
-            FlexShrink = 0,
+            FlexShrink = 1,
+            MinWidth = 0,
             Gap = 1,
             Children =
             [
