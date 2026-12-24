@@ -90,12 +90,12 @@ internal sealed partial class LogView(FleetSession session, Guid jobId, Action o
                 MinWidth = 0,
                 Children =
                 [
-                    new TextField(search, OnSearch, "Find in log")
+                    session.Typing.Field(new TextField(search, OnSearch, "Find in log")
                     {
                         AccessibilityName = "Find in log",
                         Clearable = true,
                         OnSubmit = _ => NextMatch()
-                    }
+                    })
                 ]
             },
             Ui.IconButton(Icons.Next, "Next match", NextMatch, disabled: matches == 0),

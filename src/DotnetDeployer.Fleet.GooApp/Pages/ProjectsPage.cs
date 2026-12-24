@@ -60,12 +60,12 @@ internal sealed class ProjectsPage(FleetSession session) : Cell
                         FlexBasis = 240,
                         Children =
                         [
-                            new TextField(search, value => search = value, "Search by name or repository")
+                            session.Typing.Field(new TextField(search, value => search = value, "Search by name or repository")
                             {
                                 AccessibilityName = "Search projects",
                                 Clearable = true,
                                 Leading = Ui.Icon(Icons.Search, 17, Palette.Current.Muted)
-                            }
+                            })
                         ]
                     },
                     new Container

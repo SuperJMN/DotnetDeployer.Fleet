@@ -16,7 +16,8 @@ The layout adapts to the window, down to 360 × 360. `Viewport` holds the breakp
 
 ## What is missing
 
-- **Android.** `GooAndroid` builds for `armeabi-v7a`, `arm64-v8a` and `x86_64`, but has not been run yet. Goo needs Android 13 and Vulkan 1.3. The TV that was checked has Android 14, Vulkan 1.3 and a 32-bit system.
+- **Android.** `GooAndroid` runs on a TCL Smart TV Pro (Android 14, 32-bit, Mali-G52) with sample data and keys sent over ADB. It starts in about 3.5 s and uses about 200 MB. The light theme, the log and the physical remote have not been tried there, nor a phone.
+- **Black bars on the TV.** Partial redraws left black bars next to whatever changed. `Design/FullRedraw.cs` makes Android redraw the whole window instead. The cause is likely how Goo 0.34.2 clears the changed area on that GPU, which has not been confirmed or reported.
 - **Initial focus.** Opening the app focuses nothing until the first key.
 
 ## Requests filed with Goo
@@ -35,5 +36,5 @@ Goo 0.34.2 includes the six filed in its own repository. The adaptive shell is s
 
 ## Next steps
 
-1. Install `GooAndroid` on the TV and check that it starts, draws and follows the remote.
+1. Check on the TV that the black bars are gone and that the keyboard opens only with OK.
 2. Try its APK on a 64-bit phone, with touch and the on-screen keyboard.

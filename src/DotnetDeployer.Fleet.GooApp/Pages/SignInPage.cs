@@ -72,9 +72,9 @@ internal sealed class SignInPage : Cell
                             Padding = 26,
                             Gap = 16,
                             Children = Ui.Children(
-                                new TextField(endpoint, value => endpoint = value) { Label = "Coordinator", OnSubmit = _ => Submit() },
-                                new TextField(username, value => username = value) { Label = "User name", OnSubmit = _ => Submit() },
-                                new TextField(password, value => password = value) { Label = "Password", Password = true, RevealPassword = true, OnSubmit = _ => Submit() },
+                                session.Typing.Field(new TextField(endpoint, value => endpoint = value) { Label = "Coordinator", OnSubmit = _ => Submit() }),
+                                session.Typing.Field(new TextField(username, value => username = value) { Label = "User name", OnSubmit = _ => Submit() }),
+                                session.Typing.Field(new TextField(password, value => password = value) { Label = "Password", Password = true, RevealPassword = true, OnSubmit = _ => Submit() }),
                                 error is null ? null : Ui.ErrorText(error),
                                 Ui.Button(isBusy ? "Signing in…" : "Sign in", Submit, primary: true, disabled: !CanSubmit))
                         }

@@ -23,8 +23,9 @@ internal sealed class FleetSession
     private readonly Dictionary<Guid, ImageSource?> icons = [];
     private bool isRefreshing;
 
-    public FleetSession(ISettingsService settings, IPackageTargetSelectionStore packageTargets)
+    public FleetSession(ISettingsService settings, IPackageTargetSelectionStore packageTargets, bool hasRemote = false)
     {
+        Typing = new RemoteTyping(hasRemote);
         this.settings = settings;
         PackageTargets = packageTargets;
         Theme = new State<AppTheme>(settings.GetTheme());
@@ -55,6 +56,8 @@ internal sealed class FleetSession
 
     public State<IReadOnlyList<ToastItem>> Toasts { get; } = new([]);
     public State<Func<Blob>?> Dialog { get; } = new(null);
+
+    public RemoteTyping Typing { get; }
 
     /// <summary>The window file dialogs belong to.</summary>
     public Window? FileDialogOwner { get; set; }

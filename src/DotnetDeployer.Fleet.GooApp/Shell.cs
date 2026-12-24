@@ -1,7 +1,7 @@
 namespace DotnetDeployer.Fleet.GooApp;
 
 /// <summary>The window's root: navigation, the current page and whatever is shown on top of it.</summary>
-internal sealed class Shell(FleetSession session) : Cell
+internal sealed class Shell(FleetSession session, bool redrawsWholeWindow) : Cell
 {
     private bool ignoresPages;
 
@@ -36,6 +36,7 @@ internal sealed class Shell(FleetSession session) : Cell
                     _ => [Centered(Ui.Loading($"Connecting to {session.Endpoint}"))]
                 },
                 session.Dialog.Value?.Invoke(),
+                redrawsWholeWindow ? FullRedraw.Veil() : null,
                 new ToastHost(session.Toasts.Value, session.Dismiss)
             ])
         };
@@ -51,11 +52,19 @@ internal sealed class Shell(FleetSession session) : Cell
         if (modifiers != KeyModifiers.None || session.ScrollsWithArrows)
             return false;
 
-        var editsText = Host.Input.EditsText;
+        if (key == Key.Enter && session.Typing.WaitsForOk && HasCaret)
+        {
+            session.Typing.Start();
+            return true;
+        }
+
+        var editsText = Host.Input.EditsText || HasCaret;
         return key switch
         {
-            Key.Up when editsText || !HasOverlay() => Host.Input.MoveFocus(FocusDirection.Up),
-            Key.Down when editsText || !HasOverlay() => Host.Input.MoveFocus(FocusDirection.Down),
+            Key.Up when editsText || !HasOverlay() => LeaveFor(FocusDirection.Up),
+            Key.Down when editsText || !HasOverlay() => LeaveFor(FocusDirection.Down),
+            Key.Left when HasCaret && session.Typing.WaitsForOk => LeaveFor(FocusDirection.Left),
+            Key.Right when HasCaret && session.Typing.WaitsForOk => LeaveFor(FocusDirection.Right),
             Key.Left when editsText => MoveCaretOrFocus(TextCommandKind.MoveLeft, FocusDirection.Left),
             Key.Right when editsText => MoveCaretOrFocus(TextCommandKind.MoveRight, FocusDirection.Right),
             _ => false
@@ -66,8 +75,17 @@ internal sealed class Shell(FleetSession session) : Cell
     {
         var before = Host.Input.Selection;
         Host.Input.Execute(new TextCommand(caret));
-        return Host.Input.Selection != before || Host.Input.MoveFocus(focus);
+        return Host.Input.Selection != before || LeaveFor(focus);
     }
+
+    private bool LeaveFor(FocusDirection direction)
+    {
+        session.Typing.Stop();
+        return Host.Input.MoveFocus(direction);
+    }
+
+    /// <summary>Whether a text field has the focus, even one that cannot be edited yet.</summary>
+    private bool HasCaret => Host.Input.Selection is not null;
 
     /// <summary>Going back closes an overlay before anything else, so Goo can tell whether there is one.</summary>
     private bool HasOverlay()
@@ -87,7 +105,9 @@ internal sealed class Shell(FleetSession session) : Cell
     private Edges Insets()
     {
         var safe = Host.SafeAreaInsets;
-        return new Edges(safe.Top, safe.Right, safe.Bottom.Magnitude > Host.KeyboardInsets.Bottom.Magnitude ? safe.Bottom : Host.KeyboardInsets.Bottom, safe.Left);
+        var keyboard = Host.KeyboardInsets.Bottom;
+        Application.Post(() => session.Typing.OnKeyboardHeight(keyboard.Magnitude));
+        return new Edges(safe.Top, safe.Right, safe.Bottom.Magnitude > keyboard.Magnitude ? safe.Bottom : keyboard, safe.Left);
     }
 
     private Blob CurrentPage() => new Column

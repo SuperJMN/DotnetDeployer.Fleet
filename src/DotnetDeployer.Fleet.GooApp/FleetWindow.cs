@@ -3,9 +3,11 @@ namespace DotnetDeployer.Fleet.GooApp;
 /// <summary>The app's only window, ready for whichever platform shows it.</summary>
 public static class FleetWindow
 {
-    public static Window Create()
+    /// <param name="hasRemote">Whether it is driven with a remote and an on-screen keyboard, as on a television.</param>
+    /// <param name="redrawsWholeWindow">Whether to avoid partial redraws. See <see cref="FullRedraw"/>.</param>
+    public static Window Create(bool hasRemote = false, bool redrawsWholeWindow = false)
     {
-        var session = new FleetSession(new FileSettingsService(), new FilePackageTargetSelectionStore());
+        var session = new FleetSession(new FileSettingsService(), new FilePackageTargetSelectionStore(), hasRemote);
         return new Window
         {
             Title = "DotnetDeployer Fleet",
@@ -14,7 +16,7 @@ public static class FleetWindow
             Icon = Brand.Logo,
             Theme = FleetTheme.Create(),
             ThemeMode = FleetTheme.ModeOf(session.Theme.Value),
-            Root = new Shell(session)
+            Root = new Shell(session, redrawsWholeWindow)
         };
     }
 }

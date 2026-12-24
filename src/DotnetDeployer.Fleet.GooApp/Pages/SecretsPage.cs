@@ -51,8 +51,8 @@ internal sealed class SecretsEditor(FleetSession session, Guid? projectId) : Cel
             AlignItems = AlignItems.End,
             FlexWrap = stacked ? FlexWrap.Wrap : FlexWrap.NoWrap,
             Children = Ui.Children(
-                Grow(new TextField(newName, value => newName = value, "NUGET_API_KEY") { Label = "Name" }),
-                Grow(new TextField(newValue, value => newValue = value) { Label = "Value", Password = true, RevealPassword = true, OnSubmit = _ => Add() }),
+                Grow(session.Typing.Field(new TextField(newName, value => newName = value, "NUGET_API_KEY") { Label = "Name" })),
+                Grow(session.Typing.Field(new TextField(newValue, value => newValue = value) { Label = "Value", Password = true, RevealPassword = true, OnSubmit = _ => Add() })),
                 Ui.Button("Add", Add, Icons.Plus, primary: true, disabled: !CanAdd),
                 Ui.Button("Import .env", () => _ = Import(), Icons.Import, disabled: isBusy || secrets is null))
         });
@@ -97,8 +97,8 @@ internal sealed class SecretsEditor(FleetSession session, Guid? projectId) : Cel
             Children = isEditing
                 ?
                 [
-                    Grow(new TextField(editedName, value => editedName = value) { AccessibilityName = "Secret name" }),
-                    Grow(new TextField(editedValue, value => editedValue = value) { AccessibilityName = "Secret value", Password = true, RevealPassword = true }),
+                    Grow(session.Typing.Field(new TextField(editedName, value => editedName = value) { AccessibilityName = "Secret name" })),
+                    Grow(session.Typing.Field(new TextField(editedValue, value => editedValue = value) { AccessibilityName = "Secret value", Password = true, RevealPassword = true })),
                     Ui.Button("Cancel", () => editing = null),
                     Ui.Button("Save", () => Save(secret), primary: true, disabled: isBusy || string.IsNullOrWhiteSpace(editedName))
                 ]

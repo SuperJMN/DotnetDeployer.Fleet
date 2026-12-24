@@ -50,12 +50,12 @@ internal sealed class JobsPage(FleetSession session) : Cell
             Gap = 16,
             Children =
             [
-                new TextField(search, value => search = value, "Search by project, version or status")
+                session.Typing.Field(new TextField(search, value => search = value, "Search by project, version or status")
                 {
                     AccessibilityName = "Search jobs",
                     Clearable = true,
                     Leading = Ui.Icon(Icons.Search, 17, Palette.Current.Muted)
-                },
+                }),
                 visible.Count == 0
                     ? Ui.Empty("No matching jobs", "No project, version or status contains the search text.")
                     : JobList.Of(session, viewport, visible, showProject: true, new SectionRoute(Section.Jobs), jobList)

@@ -14,5 +14,7 @@ namespace DotnetDeployer.Fleet.GooAndroid;
 [IntentFilter([Intent.ActionMain], Categories = [Intent.CategoryLeanbackLauncher])]
 public sealed class MainActivity : GooActivity
 {
-    protected override Goo.Window CreateWindow() => FleetWindow.Create();
+    protected override Goo.Window CreateWindow() => FleetWindow.Create(
+        hasRemote: PackageManager?.HasSystemFeature(PackageManager.FeatureLeanback) == true,
+        redrawsWholeWindow: true);
 }

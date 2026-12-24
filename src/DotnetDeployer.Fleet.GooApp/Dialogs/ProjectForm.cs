@@ -52,25 +52,25 @@ internal sealed class ProjectForm : Cell
         {
             Gap = 16,
             Children = Ui.Children(
-                new TextField(name, value => name = value) { Label = "Name" },
-                new TextField(gitUrl, value => gitUrl = value, "https://github.com/owner/repository") { Label = "Git URL" },
-                new TextField(branch, value => branch = value) { Label = "Branch" },
-                new TextField(gitToken, value => gitToken = value)
+                session.Typing.Field(new TextField(name, value => name = value) { Label = "Name" }),
+                session.Typing.Field(new TextField(gitUrl, value => gitUrl = value, "https://github.com/owner/repository") { Label = "Git URL" }),
+                session.Typing.Field(new TextField(branch, value => branch = value) { Label = "Branch" }),
+                session.Typing.Field(new TextField(gitToken, value => gitToken = value)
                 {
                     Label = "Git token",
                     Description = "Only for private repositories.",
                     Password = true,
                     RevealPassword = true
-                },
-                new TextField(packageIds, value => packageIds = value)
+                }),
+                session.Typing.Field(new TextField(packageIds, value => packageIds = value)
                 {
                     Label = "Pinned NuGet package IDs",
                     Description = "Separated by commas. A release that produces any other set fails before publishing."
-                },
+                }),
                 new Checkbox(runTests, value => runTests = value, "Run solution tests before deployment"),
                 new Checkbox(isPolled, value => isPolled = value, "Deploy new commits automatically"),
                 isPolled
-                    ? new NumberInput(pollingMinutes, value => pollingMinutes = value, 1, null, 1) { Label = "Minutes between checks" }
+                    ? session.Typing.Field(new NumberInput(pollingMinutes, value => pollingMinutes = value, 1, null, 1) { Label = "Minutes between checks" })
                     : null,
                 error is null ? null : Ui.ErrorText(error))
         }

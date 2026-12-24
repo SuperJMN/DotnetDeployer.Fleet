@@ -188,7 +188,8 @@ internal static class Ui
     public static Blob Spacer() => new Container { FlexGrow = 1 };
 
     /// <summary>The space around a page's body. The header above already leaves its own.</summary>
-    public static Edges PagePadding(Viewport viewport) => new(0, viewport.Gutter, viewport.Gutter, viewport.Gutter);
+    // The space on top is for the focus ring, which the scroll area would cut.
+    public static Edges PagePadding(Viewport viewport) => new(4, viewport.Gutter, viewport.Gutter, viewport.Gutter);
 
     /// <summary>A page body that scrolls vertically.</summary>
     public static Column Scroll(Viewport viewport, params Blob?[] children) => new()
@@ -210,7 +211,7 @@ internal static class Ui
         FlexWrap = FlexWrap.Wrap,
         Gap = 12,
         AlignItems = AlignItems.Center,
-        Padding = viewport.IsCompact ? new Edges(16, viewport.Gutter, 14, viewport.Gutter) : new Edges(22, viewport.Gutter, 18, viewport.Gutter),
+        Padding = viewport.IsCompact ? new Edges(16, viewport.Gutter, 10, viewport.Gutter) : new Edges(22, viewport.Gutter, 14, viewport.Gutter),
         Children = Children(
             new Row
             {

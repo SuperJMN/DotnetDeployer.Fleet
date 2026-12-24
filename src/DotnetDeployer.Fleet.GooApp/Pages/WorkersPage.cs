@@ -100,7 +100,7 @@ internal sealed class WorkerCard(FleetSession session) : Cell<WorkerInfo>
                 new Container
                 {
                     Width = 170,
-                    Children = [new NumberInput(value, edited => editedLimit = edited, 0, null, 1) { Label = "Repository cache (GB)" }]
+                    Children = [session.Typing.Field(new NumberInput(value, edited => editedLimit = edited, 0, null, 1) { Label = "Repository cache (GB)" })]
                 },
                 changed ? Ui.Button("Save", SaveLimit, primary: true, disabled: isSaving) : null)
         };
