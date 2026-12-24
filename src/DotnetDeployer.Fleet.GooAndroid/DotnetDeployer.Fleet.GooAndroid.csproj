@@ -6,6 +6,8 @@
     <SupportedOSPlatformVersion>33</SupportedOSPlatformVersion>
     <!-- Many Android TVs run a 32-bit system on a 64-bit processor. -->
     <RuntimeIdentifiers>android-arm;android-arm64;android-x64</RuntimeIdentifiers>
+    <!-- A much smaller package for one kind of device, such as -p:OnlyFor=android-arm64 for phones. -->
+    <RuntimeIdentifiers Condition="'$(OnlyFor)' != ''">$(OnlyFor)</RuntimeIdentifiers>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <IsPackable>false</IsPackable>

@@ -15,9 +15,10 @@ namespace DotnetDeployer.Fleet.GooAndroid;
 [IntentFilter([Intent.ActionMain], Categories = [Intent.CategoryLeanbackLauncher])]
 public sealed class MainActivity : GooActivity
 {
-    protected override Goo.Window CreateWindow() => FleetWindow.Create(
-        hasRemote: PackageManager?.HasSystemFeature(PackageManager.FeatureLeanback) == true,
-        redrawsWholeTiles: true);
+    private bool IsTelevision => PackageManager?.HasSystemFeature(PackageManager.FeatureLeanback) == true;
+
+    /// <summary>The black bars that whole tiles avoid have only been seen on a television, so phones draw as Goo means to.</summary>
+    protected override Goo.Window CreateWindow() => FleetWindow.Create(hasRemote: IsTelevision, redrawsWholeTiles: IsTelevision);
 
     /// <summary>
     /// Turns the remote's OK into Enter. Goo gives it a key of its own, which presses buttons but
