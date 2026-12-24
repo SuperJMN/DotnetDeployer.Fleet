@@ -2,6 +2,8 @@
   <!-- The Goo app itself. GooDesktop and GooAndroid only open its window. -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
+    <!-- For TileRedraw. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <!-- Never published to NuGet: releases push every packable project. -->

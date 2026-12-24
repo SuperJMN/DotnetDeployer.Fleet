@@ -4,8 +4,8 @@ namespace DotnetDeployer.Fleet.GooApp;
 public static class FleetWindow
 {
     /// <param name="hasRemote">Whether it is driven with a remote and an on-screen keyboard, as on a television.</param>
-    /// <param name="redrawsWholeWindow">Whether to avoid partial redraws. See <see cref="FullRedraw"/>.</param>
-    public static Window Create(bool hasRemote = false, bool redrawsWholeWindow = false)
+    /// <param name="redrawsWholeTiles">Whether the GPU draws in tiles. See <see cref="TileRedraw"/>.</param>
+    public static Window Create(bool hasRemote = false, bool redrawsWholeTiles = false)
     {
         var session = new FleetSession(new FileSettingsService(), new FilePackageTargetSelectionStore(), hasRemote);
         var window = new Window
@@ -18,8 +18,8 @@ public static class FleetWindow
             ThemeMode = FleetTheme.ModeOf(session.Theme.Value),
             Root = new Shell(session)
         };
-        if (redrawsWholeWindow)
-            FullRedraw.Apply(window);
+        if (redrawsWholeTiles)
+            TileRedraw.Apply(window);
         return window;
     }
 }

@@ -17,7 +17,7 @@ public sealed class MainActivity : GooActivity
 {
     protected override Goo.Window CreateWindow() => FleetWindow.Create(
         hasRemote: PackageManager?.HasSystemFeature(PackageManager.FeatureLeanback) == true,
-        redrawsWholeWindow: true);
+        redrawsWholeTiles: true);
 
     /// <summary>
     /// Turns the remote's OK into Enter. Goo gives it a key of its own, which presses buttons but

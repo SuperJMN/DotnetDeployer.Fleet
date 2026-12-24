@@ -6,8 +6,10 @@ internal static class ProjectMenu
     public static Blob For(FleetSession session, Project project)
     {
         var palette = Palette.Current;
+        var button = session.MenuButtonOf(project.Id);
         return new MenuButton
         {
+            Handle = button,
             Trigger = Ui.Icon(Icons.Dots, 18, palette.Muted),
             Variant = ButtonVariant.Ghost,
             AccessibilityName = $"More actions for {project.Name}",
@@ -25,8 +27,7 @@ internal static class ProjectMenu
         };
 
         MenuItem Item(string id, string label, SvgSource icon, Action onClick) =>
-            // Once the menu has closed, so that a dialog gives the focus back to the button and not to the item.
-            new(id, label, () => Application.Post(onClick)) { Leading = Ui.Icon(icon, 17, palette.Muted) };
+            new(id, label, () => session.RunFromMenu(button, onClick)) { Leading = Ui.Icon(icon, 17, palette.Muted) };
     }
 
     private static Task ChangeIcon(FleetSession session, Project project) =>

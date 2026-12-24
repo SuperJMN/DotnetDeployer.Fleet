@@ -22,6 +22,8 @@ internal sealed class FleetSession
     private readonly ISettingsService settings;
     private readonly Dictionary<Guid, ImageSource?> icons = [];
     private bool isRefreshing;
+    private Dictionary<Guid, ElementHandle> menuButtons = [];
+    private ElementHandle? dialogOpener;
 
     public FleetSession(ISettingsService settings, IPackageTargetSelectionStore packageTargets, bool hasRemote = false)
     {
@@ -93,6 +95,8 @@ internal sealed class FleetSession
         ReturnedFrom = returnedFrom;
         ScrollsWithArrows = false;
         PageScroll = new ElementHandle();
+        menuButtons = [];
+        dialogOpener = null;
         Route.Value = route;
     }
 
@@ -341,7 +345,29 @@ internal sealed class FleetSession
 
     public void Show(Func<Blob> dialog) => Dialog.Value = dialog;
 
-    public void CloseDialog() => Dialog.Value = null;
+    public void CloseDialog()
+    {
+        Dialog.Value = null;
+        if (dialogOpener is not { } opener)
+            return;
+
+        dialogOpener = null;
+        Application.Post(() => opener.Focus());
+    }
+
+    /// <summary>The button that opens a project's menu on the current page.</summary>
+    public ElementHandle MenuButtonOf(Guid projectId) =>
+        menuButtons.TryGetValue(projectId, out var button) ? button : menuButtons[projectId] = new ElementHandle();
+
+    /// <summary>
+    /// Runs an action chosen in a menu. A dialog gives the focus back to what had it, which would be
+    /// an item of a menu that is gone, so closing it focuses the menu's button instead.
+    /// </summary>
+    public void RunFromMenu(ElementHandle menuButton, Action action) => Application.Post(() =>
+    {
+        action();
+        dialogOpener = Dialog.Value is null ? null : menuButton;
+    });
 
     /// <summary>Asks before an action that cannot be undone. Only the confirm button runs it.</summary>
     public void Confirm(string title, string message, string confirmText, Func<Task> action, string? cancelText = null) =>

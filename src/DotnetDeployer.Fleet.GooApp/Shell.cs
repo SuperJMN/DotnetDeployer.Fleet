@@ -116,13 +116,16 @@ internal sealed class Shell(FleetSession session) : Cell
         }
     }
 
-    /// <summary>What a phone's bars, cutout and on-screen keyboard cover.</summary>
+    /// <summary>
+    /// What a phone's bars and cutout cover. The keyboard is left out because Goo already moves the
+    /// focused field above it, and making room for it as well would push the field under it again.
+    /// </summary>
     private Edges Insets()
     {
         var safe = Host.SafeAreaInsets;
-        var keyboard = Host.KeyboardInsets.Bottom;
-        Application.Post(() => session.Typing.OnKeyboardHeight(keyboard.Magnitude));
-        return new Edges(safe.Top, safe.Right, safe.Bottom.Magnitude > keyboard.Magnitude ? safe.Bottom : keyboard, safe.Left);
+        var keyboard = Host.KeyboardInsets.Bottom.Magnitude;
+        Application.Post(() => session.Typing.OnKeyboardHeight(keyboard));
+        return new Edges(safe.Top, safe.Right, safe.Bottom, safe.Left);
     }
 
     private Blob CurrentPage() => new Column

@@ -17,7 +17,8 @@ The layout adapts to the window, down to 360 × 360. `Viewport` holds the breakp
 ## What is missing
 
 - **Android.** `GooAndroid` runs on a TCL Smart TV Pro (Android 14, 32-bit, Mali-G52) with sample data and keys sent over ADB. It starts in about 3.5 s and uses about 200 MB. The light theme, the log and the physical remote have not been tried there, nor a phone.
-- **Black bars on the TV.** Partial redraws left black bars next to whatever changed. `Design/FullRedraw.cs` makes Goo redraw the whole window on Android, by reaching into its internals because it has no public option. Doing it with a full-window blur also removed the bars, but took each key from under 0.1 s to 0.4-0.9 s. The cause is likely how Goo 0.34.2 clears the changed area on that GPU, which has not been confirmed or reported.
+- **Black bars on the TV.** Partial redraws left black bars next to whatever changed. Redrawing the whole window removes them, but each frame then takes over half a second on that GPU. `Design/TileRedraw.cs` redraws only the tiles that change and keeps their contents, by replacing a Vulkan function inside Goo, which has no public option. It has not been tried on the TV yet, nor reported.
+- **Slow full redraws on the TV.** Any change that covers most of the window, such as opening a page, still costs that half second.
 - **Initial focus.** Opening the app focuses nothing until the first key.
 
 ## Requests filed with Goo
@@ -36,5 +37,5 @@ Goo 0.34.2 includes the six filed in its own repository. The adaptive shell is s
 
 ## Next steps
 
-1. Check on the TV that the bars are gone without the slowness, and that the remote's OK opens the keyboard and picks from lists.
+1. Check on the TV that `TileRedraw` removes the bars and that moving the focus is quick.
 2. Try its APK on a 64-bit phone, with touch and the on-screen keyboard.
