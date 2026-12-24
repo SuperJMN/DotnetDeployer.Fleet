@@ -696,9 +696,11 @@ Coordinator and Workers are **separate processes**. The primary implementation a
 | `DotnetDeployer.Fleet.Api.Client` | Typed HTTP client used by the Desktop App |
 | `DotnetDeployer.Fleet.App` | Avalonia 12 shared ViewModels + Views |
 | `DotnetDeployer.Fleet.Desktop` | Desktop host (Windows / Linux / macOS) |
+| `DotnetDeployer.Fleet.GooDesktop` | Experimental desktop app drawn with [Goo](https://github.com/obselate/goo), not released |
 | `DotnetDeployer.Fleet.Browser` | WebAssembly host (optional) |
 | `DotnetDeployer.Fleet.Android` | Android host |
 | `DotnetDeployer.Fleet.Tests` | xUnit unit tests |
+| `DotnetDeployer.Fleet.GooDesktop.Tests` | xUnit unit tests of the Goo app |
 
 ### Worker Lifecycle
 
@@ -776,6 +778,18 @@ dotnet run
 cd src/DotnetDeployer.Fleet.Desktop
 dotnet run
 ```
+
+### Goo Desktop App (experimental)
+
+A second desktop app, drawn with [Goo](https://github.com/obselate/goo) instead of Avalonia. It does the same job and shares the sign-in and theme with the main one, so both can be compared side by side. It is not part of the releases.
+
+```bash
+dotnet run --project src/DotnetDeployer.Fleet.GooDesktop
+```
+
+`src/DotnetDeployer.Fleet.GooAndroid` opens the same app on Android 13 or later.
+
+Goo needs a Vulkan driver on Windows and Linux (Metal on macOS) and, on Linux, a Wayland session: it does not run on X11.
 
 ### One-Liner (everything at once)
 

@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <Product>DotnetDeployer Fleet (Goo)</Product>
+    <AssemblyTitle>DotnetDeployer Fleet (Goo)</AssemblyTitle>
+    <GooPackageId>io.github.superjmn.dotnetdeployer.fleet.goo</GooPackageId>
+    <ApplicationIcon>..\DotnetDeployer.Fleet.Desktop\icon.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Direct, because its build targets write the application id into this assembly. -->
+    <PackageReference Include="Goo" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DotnetDeployer.Fleet.GooApp\DotnetDeployer.Fleet.GooApp.csproj" />
+  </ItemGroup>
+</Project>

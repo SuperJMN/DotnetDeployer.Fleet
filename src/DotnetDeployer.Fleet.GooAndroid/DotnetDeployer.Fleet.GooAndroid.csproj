@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-android</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <!-- Goo draws with Vulkan 1.3, which Android guarantees to apps from version 13. -->
+    <SupportedOSPlatformVersion>33</SupportedOSPlatformVersion>
+    <!-- Many Android TVs run a 32-bit system on a 64-bit processor. -->
+    <RuntimeIdentifiers>android-arm;android-arm64;android-x64</RuntimeIdentifiers>
+    <!-- A much smaller package for one kind of device, such as -p:OnlyFor=android-arm64 for phones. -->
+    <RuntimeIdentifiers Condition="'$(OnlyFor)' != ''">$(OnlyFor)</RuntimeIdentifiers>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <!-- Its own id, so it installs next to the released app. -->
+    <ApplicationId>com.superjmn.dotnetfleet.goo</ApplicationId>
+    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <ApplicationTitle>Fleet (Goo)</ApplicationTitle>
+    <PublishTrimmed>false</PublishTrimmed>
+    <RunAOTCompilation>false</RunAOTCompilation>
+    <AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Goo carries native libraries for desktop Linux, which NuGet also picks for Android and which
+         would replace the ones of Goo.Android. -->
+    <PackageReference Include="Goo" ExcludeAssets="native" />
+    <PackageReference Include="Goo.Android" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DotnetDeployer.Fleet.GooApp\DotnetDeployer.Fleet.GooApp.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AndroidResource Include="..\DotnetDeployer.Fleet.Android\Resources\mipmap-xxxhdpi\icon.png" Link="Resources\mipmap-xxxhdpi\icon.png" />
+    <AndroidResource Include="..\DotnetDeployer.Fleet.Android\Resources\drawable\tv_banner.xml" Link="Resources\drawable\tv_banner.xml" />
+    <AndroidResource Include="..\DotnetDeployer.Fleet.Android\Resources\drawable\splash_logo.png" Link="Resources\drawable\splash_logo.png" />
+    <AndroidResource Include="..\DotnetDeployer.Fleet.Android\Resources\values\colors.xml" Link="Resources\values\colors.xml" />
+  </ItemGroup>
+</Project>
