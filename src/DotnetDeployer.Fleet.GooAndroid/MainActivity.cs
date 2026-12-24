@@ -8,11 +8,8 @@ using Goo.Android;
 namespace DotnetDeployer.Fleet.GooAndroid;
 
 [Activity(
-    MainLauncher = true,
-    Exported = true,
     LaunchMode = LaunchMode.SingleTop,
     ConfigurationChanges = HandledConfigChanges)]
-[IntentFilter([Intent.ActionMain], Categories = [Intent.CategoryLeanbackLauncher])]
 public sealed class MainActivity : GooActivity
 {
     private bool IsTelevision => PackageManager?.HasSystemFeature(PackageManager.FeatureLeanback) == true;
