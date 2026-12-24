@@ -16,7 +16,8 @@ The layout adapts to the window, down to 360 × 360. `Viewport` holds the breakp
 
 ## What is missing
 
-- **Android.** `GooAndroid` runs on a TCL Smart TV Pro (Android 14, 32-bit, Mali-G52) with sample data and keys sent over ADB. It starts in about 3.5 s and uses about 200 MB. The light theme, the log and the physical remote have not been tried there, nor a phone.
+- **Android.** `GooAndroid` runs on a TCL Smart TV Pro (Android 14, 32-bit, Mali-G52) with sample data and keys sent over ADB. It starts in about 3.5 s and uses about 200 MB. The physical remote has not been tried there.
+- **Phones without Vulkan 1.3.** Goo does not start on them, even on a recent Android. A Xiaomi 12T Pro (Android 15, Adreno 730) only offers Vulkan 1.1. The app shows the reason in its first screen. It works on an emulated phone with Android 15 and Vulkan 1.3.
 - **Black bars on the TV.** Partial redraws left black bars next to whatever changed. Redrawing the whole window removes them, but each frame then takes over half a second on that GPU. `Design/TileRedraw.cs` redraws only the tiles that change and keeps their contents, by replacing a Vulkan function inside Goo, which has no public option. It has not been tried on the TV yet, nor reported.
 - **Slow full redraws on the TV.** Any change that covers most of the window, such as opening a page, still costs that half second.
 - **Initial focus.** Opening the app focuses nothing until the first key.
@@ -38,4 +39,4 @@ Goo 0.34.2 includes the six filed in its own repository. The adaptive shell is s
 ## Next steps
 
 1. Check on the TV that `TileRedraw` removes the bars and that moving the focus is quick.
-2. Try its APK on a 64-bit phone, with touch and the on-screen keyboard.
+2. Try it on a real phone with Vulkan 1.3.
