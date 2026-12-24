@@ -42,6 +42,16 @@ internal static class Ui
         return label;
     }
 
+    /// <summary>
+    /// Lets the text be selected to copy it, except with a remote, which cannot select and would
+    /// only stop at it on the way to something useful.
+    /// </summary>
+    public static Text Copyable(FleetSession session, Text text)
+    {
+        text.Selectable = !session.Typing.HasRemote;
+        return text;
+    }
+
     public static Text Title(string text) => Label(text, 17, weight: 600);
 
     public static Svg Icon(SvgSource source, double size = 18, Color? color = null) => new(source)
@@ -192,8 +202,9 @@ internal static class Ui
     public static Edges PagePadding(Viewport viewport) => new(4, viewport.Gutter, viewport.Gutter, viewport.Gutter);
 
     /// <summary>A page body that scrolls vertically.</summary>
-    public static Column Scroll(Viewport viewport, params Blob?[] children) => new()
+    public static Column Scroll(FleetSession session, Viewport viewport, params Blob?[] children) => new()
     {
+        Handle = session.PageScroll,
         FlexGrow = 1,
         FlexShrink = 1,
         FlexBasis = 0,

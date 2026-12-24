@@ -16,7 +16,7 @@ internal sealed class SettingsPage(FleetSession session) : Cell
             Children =
             [
                 Ui.Header(viewport, "Settings", null, null),
-                Ui.Scroll(viewport,
+                Ui.Scroll(session, viewport,
                     Group("Appearance",
                         Setting("Theme", new ToggleGroup(
                             Enum.GetNames<AppTheme>().Select(name => new ToggleOption(name, name)).ToList(),
@@ -51,12 +51,7 @@ internal sealed class SettingsPage(FleetSession session) : Cell
     private static string? VersionOf(Assembly assembly) =>
         assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
 
-    private static Blob Selectable(string text)
-    {
-        var label = Ui.Label(text, wrap: true);
-        label.Selectable = true;
-        return label;
-    }
+    private Blob Selectable(string text) => Ui.Copyable(session, Ui.Label(text, wrap: true));
 
     private static Blob Group(string title, params Blob[] settings)
     {

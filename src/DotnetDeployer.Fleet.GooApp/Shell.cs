@@ -1,8 +1,11 @@
 namespace DotnetDeployer.Fleet.GooApp;
 
 /// <summary>The window's root: navigation, the current page and whatever is shown on top of it.</summary>
-internal sealed class Shell(FleetSession session, bool redrawsWholeWindow) : Cell
+internal sealed class Shell(FleetSession session) : Cell
 {
+    private const double FocusRingRoom = 12;
+    private static readonly TimeSpan ScrollStart = TimeSpan.FromMilliseconds(40);
+
     private bool ignoresPages;
 
     protected override void Mounted()
@@ -36,7 +39,6 @@ internal sealed class Shell(FleetSession session, bool redrawsWholeWindow) : Cel
                     _ => [Centered(Ui.Loading($"Connecting to {session.Endpoint}"))]
                 },
                 session.Dialog.Value?.Invoke(),
-                redrawsWholeWindow ? FullRedraw.Veil() : null,
                 new ToastHost(session.Toasts.Value, session.Dismiss)
             ])
         };
@@ -81,7 +83,20 @@ internal sealed class Shell(FleetSession session, bool redrawsWholeWindow) : Cel
     private bool LeaveFor(FocusDirection direction)
     {
         session.Typing.Stop();
-        return Host.Input.MoveFocus(direction);
+        var scroll = session.PageScroll;
+        var before = scroll.ScrollOffset.Y;
+        if (!Host.Input.MoveFocus(direction))
+            return false;
+
+        // Goo scrolls just enough to show the element, which leaves its focus ring outside. The
+        // scroll is animated, so it takes a moment to tell whether there is one.
+        After(ScrollStart, () =>
+        {
+            var moved = scroll.ScrollOffset.Y - before;
+            if (moved != 0)
+                scroll.ScrollBy(dy: Math.Sign(moved) * FocusRingRoom);
+        });
+        return true;
     }
 
     /// <summary>Whether a text field has the focus, even one that cannot be edited yet.</summary>

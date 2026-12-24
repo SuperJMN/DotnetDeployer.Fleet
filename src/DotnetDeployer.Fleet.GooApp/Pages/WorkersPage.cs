@@ -21,7 +21,7 @@ internal sealed class WorkersPage(FleetSession session) : Cell
                 {
                     null => Ui.Loading("Loading workers…"),
                     { Count: 0 } => Ui.Empty("No workers yet", "Run \"fleet worker\" on a machine to connect it to this coordinator."),
-                    _ => Ui.Scroll(viewport, [.. InDisplayOrder(workers).Select(worker => Mount(worker, () => new WorkerCard(session), worker.Id.ToString()))])
+                    _ => Ui.Scroll(session, viewport, [.. InDisplayOrder(workers).Select(worker => Mount(worker, () => new WorkerCard(session), worker.Id.ToString()))])
                 }
             ]
         };

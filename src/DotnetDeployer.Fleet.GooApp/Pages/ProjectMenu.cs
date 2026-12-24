@@ -25,7 +25,8 @@ internal static class ProjectMenu
         };
 
         MenuItem Item(string id, string label, SvgSource icon, Action onClick) =>
-            new(id, label, onClick) { Leading = Ui.Icon(icon, 17, palette.Muted) };
+            // Once the menu has closed, so that a dialog gives the focus back to the button and not to the item.
+            new(id, label, () => Application.Post(onClick)) { Leading = Ui.Icon(icon, 17, palette.Muted) };
     }
 
     private static Task ChangeIcon(FleetSession session, Project project) =>

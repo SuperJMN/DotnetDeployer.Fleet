@@ -11,6 +11,8 @@ internal sealed partial class LogView(FleetSession session, Guid jobId, Action o
 {
     private static readonly TimeSpan DrainPeriod = TimeSpan.FromMilliseconds(100);
 
+    private static readonly TimeSpan ScrollDuration = TimeSpan.FromMilliseconds(300);
+
     private static readonly (string Label, LogSeverity Minimum)[] Filters =
     [
         ("All lines", LogSeverity.None),
@@ -28,6 +30,7 @@ internal sealed partial class LogView(FleetSession session, Guid jobId, Action o
     private string search = "";
     private int? highlighted;
     private bool isStreaming = true;
+    private bool isReadingBack;
 
     protected override void Mounted()
     {
@@ -59,12 +62,36 @@ internal sealed partial class LogView(FleetSession session, Guid jobId, Action o
                     : ArrowScroll.Over(session, viewport, "Log lines", new VirtualRows<LogRow>(visible, 20, row => row.Number.ToString(), LineOf)
                     {
                         Handle = viewport,
-                        FollowEnd = isStreaming,
+                        FollowEnd = isStreaming && !isReadingBack,
                         Version = version,
                         Style = new Style { FlexGrow = 1, FlexShrink = 1, FlexBasis = 0, MinHeight = 0 }
-                    })
+                    }, OnArrowScroll)
             ]
         };
+    }
+
+    /// <summary>Following new lines would undo a scroll up, so it stops until the end is in sight again.</summary>
+    private void OnArrowScroll(bool up)
+    {
+        if (up)
+            Follow(false);
+        else
+            After(ScrollDuration, () => Follow(!isReadingBack || viewport.IsAtEndY));
+    }
+
+    private void Follow(bool follow)
+    {
+        if (isReadingBack != follow)
+            return;
+
+        isReadingBack = !follow;
+        Rebuild();
+    }
+
+    private void GoToEnd()
+    {
+        Follow(true);
+        viewport.ScrollToEnd();
     }
 
     private Blob Toolbar()
@@ -118,7 +145,7 @@ internal sealed partial class LogView(FleetSession session, Guid jobId, Action o
         Blob[] actions =
         [
             Ui.IconButton(Icons.Alert, "Go to first error", FirstError, disabled: !visible.Any(IsError)),
-            Ui.IconButton(Icons.Bottom, "Go to the end", () => viewport.ScrollToEnd()),
+            Ui.IconButton(Icons.Bottom, "Go to the end", GoToEnd),
             Ui.IconButton(Icons.Copy, "Copy the whole log", Copy, disabled: lines.Count == 0)
         ];
 
@@ -152,7 +179,6 @@ internal sealed partial class LogView(FleetSession session, Guid jobId, Action o
             LogSeverity.Debug or LogSeverity.Trace => palette.Muted,
             _ => palette.Text
         });
-        text.Selectable = true;
         text.TextWrap = TextWrap.Wrap;
         text.TextTrimming = TextTrimming.None;
         text.FlexShrink = 1;
@@ -165,7 +191,7 @@ internal sealed partial class LogView(FleetSession session, Guid jobId, Action o
             BackgroundColor = row.Number == highlighted ? palette.Accent.WithOpacity(0.28)
                 : IsMatch(row) ? palette.Accent.WithOpacity(0.12)
                 : Color.Transparent,
-            Children = [number, text]
+            Children = [number, Ui.Copyable(session, text)]
         };
     }
 

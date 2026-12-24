@@ -95,7 +95,7 @@ internal sealed class JobPage(FleetSession session, JobRoute route) : Cell
 
     private Blob Log() => Mount(() => new LogView(session, route.JobId, OnLogEnded), LogTab);
 
-    private static Blob? Error(DeploymentJob current) => current.ErrorMessage is { Length: > 0 } error ? ErrorPanel(error) : null;
+    private Blob? Error(DeploymentJob current) => current.ErrorMessage is { Length: > 0 } error ? ErrorPanel(error) : null;
 
     private Blob Facts(DeploymentJob current)
     {
@@ -120,11 +120,10 @@ internal sealed class JobPage(FleetSession session, JobRoute route) : Cell
 
     private static Blob Fact(string name, Blob value) => new Row { Gap = 7, AlignItems = AlignItems.Center, Children = [Ui.Muted(name), value] };
 
-    private static Blob ErrorPanel(string error)
+    private Blob ErrorPanel(string error)
     {
         var palette = Palette.Current;
         var text = Ui.Label(error, 13, wrap: true);
-        text.Selectable = true;
         return new Row
         {
             Gap = 10,
@@ -132,7 +131,7 @@ internal sealed class JobPage(FleetSession session, JobRoute route) : Cell
             Padding = 14,
             BorderRadius = 8,
             BackgroundColor = palette.Danger.WithOpacity(0.13),
-            Children = [Ui.Icon(Icons.Alert, 18, palette.Danger), text]
+            Children = [Ui.Icon(Icons.Alert, 18, palette.Danger), Ui.Copyable(session, text)]
         };
     }
 

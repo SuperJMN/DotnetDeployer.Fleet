@@ -70,6 +70,9 @@ internal sealed class FleetSession
     /// <summary>The project or job that going back has just left. Its row takes the focus again.</summary>
     public Guid? ReturnedFrom { get; private set; }
 
+    /// <summary>What scrolls the current page, when the whole page does.</summary>
+    public ElementHandle PageScroll { get; private set; } = new();
+
     /// <summary>Whether the focused area uses up and down to scroll instead of moving the focus.</summary>
     public bool ScrollsWithArrows { get; set; }
 
@@ -89,6 +92,7 @@ internal sealed class FleetSession
     {
         ReturnedFrom = returnedFrom;
         ScrollsWithArrows = false;
+        PageScroll = new ElementHandle();
         Route.Value = route;
     }
 

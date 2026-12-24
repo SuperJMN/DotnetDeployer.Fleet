@@ -44,7 +44,7 @@ internal sealed class ProjectsPage(FleetSession session) : Cell
         var visible = Sort(projects.Where(Matches), jobs).ToList();
         var inFlight = InFlight();
 
-        return Ui.Scroll(viewport,
+        return Ui.Scroll(session, viewport,
             inFlight.Count == 0 ? null : InFlightPanel(viewport, inFlight),
             new Row
             {

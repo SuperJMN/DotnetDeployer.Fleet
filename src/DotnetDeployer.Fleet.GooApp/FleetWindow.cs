@@ -8,7 +8,7 @@ public static class FleetWindow
     public static Window Create(bool hasRemote = false, bool redrawsWholeWindow = false)
     {
         var session = new FleetSession(new FileSettingsService(), new FilePackageTargetSelectionStore(), hasRemote);
-        return new Window
+        var window = new Window
         {
             Title = "DotnetDeployer Fleet",
             Size = new LayoutSize(1240, 800),
@@ -16,7 +16,10 @@ public static class FleetWindow
             Icon = Brand.Logo,
             Theme = FleetTheme.Create(),
             ThemeMode = FleetTheme.ModeOf(session.Theme.Value),
-            Root = new Shell(session, redrawsWholeWindow)
+            Root = new Shell(session)
         };
+        if (redrawsWholeWindow)
+            FullRedraw.Apply(window);
+        return window;
     }
 }

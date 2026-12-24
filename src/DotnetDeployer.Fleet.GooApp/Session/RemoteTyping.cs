@@ -11,6 +11,8 @@ internal sealed class RemoteTyping(bool hasRemote)
     private readonly State<bool> isTyping = new(false);
     private bool keyboardIsOpen;
 
+    public bool HasRemote => hasRemote;
+
     public TextField Field(TextField field) => field with { ReadOnly = field.ReadOnly || WaitsForOk };
 
     public NumberInput Field(NumberInput field) => field with { ReadOnly = field.ReadOnly || WaitsForOk };

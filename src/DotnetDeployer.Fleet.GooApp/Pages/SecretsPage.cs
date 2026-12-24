@@ -65,6 +65,7 @@ internal sealed class SecretsEditor(FleetSession session, Guid? projectId) : Cel
             FlexBasis = 0,
             MinHeight = 0,
             Gap = 16,
+            Handle = session.PageScroll,
             OverflowY = Overflow.Scroll,
             Children =
             [

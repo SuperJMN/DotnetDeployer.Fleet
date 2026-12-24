@@ -8,26 +8,36 @@ internal static class ArrowScroll
 {
     private const double Step = 80;
 
-    public static Blob Over(FleetSession session, ElementHandle scroller, string name, Blob content) => new Container
+    /// <param name="onScroll">Told before each step whether it goes up.</param>
+    public static Blob Over(FleetSession session, ElementHandle scroller, string name, Blob content, Action<bool>? onScroll = null)
     {
-        Focusable = true,
-        TabStop = true,
-        AccessibilityName = name,
-        FlexDirection = FlexDirection.Column,
-        FlexGrow = 1,
-        FlexShrink = 1,
-        FlexBasis = 0,
-        MinHeight = 0,
-        BorderRadius = 8,
-        FocusStyle = new Style { OutlineWidth = 2, OutlineOffset = -2, OutlineColor = Palette.Current.Accent },
-        OnFocus = _ => session.ScrollsWithArrows = true,
-        OnBlur = _ => session.ScrollsWithArrows = false,
-        OnKeyDown = e => e.Modifiers == KeyModifiers.None && e.Key switch
+        return new Container
         {
-            Key.Up => scroller.ScrollOffset.Y > 0 && scroller.ScrollBy(dy: -Step),
-            Key.Down => !scroller.IsAtEndY && scroller.ScrollBy(dy: Step),
-            _ => false
-        },
-        Children = [content]
-    };
+            Focusable = true,
+            TabStop = true,
+            AccessibilityName = name,
+            FlexDirection = FlexDirection.Column,
+            FlexGrow = 1,
+            FlexShrink = 1,
+            FlexBasis = 0,
+            MinHeight = 0,
+            BorderRadius = 8,
+            FocusStyle = new Style { OutlineWidth = 2, OutlineOffset = -2, OutlineColor = Palette.Current.Accent },
+            OnFocus = _ => session.ScrollsWithArrows = true,
+            OnBlur = _ => session.ScrollsWithArrows = false,
+            OnKeyDown = e => e.Modifiers == KeyModifiers.None && e.Key switch
+            {
+                Key.Up => scroller.ScrollOffset.Y > 0 && Scroll(up: true),
+                Key.Down => !scroller.IsAtEndY && Scroll(up: false),
+                _ => false
+            },
+            Children = [content]
+        };
+
+        bool Scroll(bool up)
+        {
+            onScroll?.Invoke(up);
+            return scroller.ScrollBy(dy: up ? -Step : Step);
+        }
+    }
 }
