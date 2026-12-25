@@ -16,12 +16,22 @@ public sealed record GitHubDeployConfig(
 public sealed record GitHubPagesDeployConfig(
     bool Enabled);
 
+/// <summary>Submission to the Microsoft Store of the packages in the GitHub section, which can be disabled.</summary>
+public sealed record MicrosoftStoreDeployConfig(
+    bool Enabled,
+    IReadOnlySet<string> SecretNames);
+
 public sealed record DeployerConfigSummary(
     NuGetDeployConfig NuGet,
     GitHubDeployConfig GitHub,
     GitHubPagesDeployConfig GitHubPages,
+    MicrosoftStoreDeployConfig MicrosoftStore,
     IReadOnlySet<string> PublishSecretNames,
-    IReadOnlySet<string> SigningSecretNames);
+    IReadOnlySet<string> SigningSecretNames)
+{
+    /// <summary>Whether DotnetDeployer has to run with publication credentials, besides pushing to NuGet.</summary>
+    public bool PublishesPackages => GitHub.Enabled || MicrosoftStore.Enabled;
+}
 
 public static class DeployerYamlReader
 {
@@ -85,10 +95,12 @@ public static class DeployerYamlReader
             var nugetConfig = ParseNuGetSection(root, publishSecrets);
             var githubConfig = ParseGitHubSection(root, publishSecrets);
             var pagesConfig = ParsePagesSection(root);
+            var storeConfig = ParseMicrosoftStoreSection(root);
+            publishSecrets.UnionWith(storeConfig.SecretNames);
 
             CollectSigningSecrets(root, signingSecrets);
 
-            return new DeployerConfigSummary(nugetConfig, githubConfig, pagesConfig, publishSecrets, signingSecrets);
+            return new DeployerConfigSummary(nugetConfig, githubConfig, pagesConfig, storeConfig, publishSecrets, signingSecrets);
         }
         catch
         {
@@ -103,7 +115,7 @@ public static class DeployerYamlReader
         if (stream.Documents.Count != 1 || stream.Documents[0].RootNode is not YamlMappingNode root ||
             !TryGetMappingValue(root, "nuget", out var section) || section is not YamlMappingNode nuget)
         {
-            throw new InvalidDataException("Cannot isolate GitHub publication: deployer.yaml has no NuGet section.");
+            throw new InvalidDataException("Cannot isolate package publication: deployer.yaml has no NuGet section.");
         }
 
         var enabledKey = nuget.Children.Keys
@@ -118,8 +130,8 @@ public static class DeployerYamlReader
         stream.Save(writer, assignAnchors: false);
         var isolated = writer.ToString();
         var effective = ParseConfig(isolated);
-        if (effective.NuGet.Enabled || !effective.GitHub.Enabled)
-            throw new InvalidDataException("Cannot isolate GitHub publication without disabling NuGet.");
+        if (effective.NuGet.Enabled || !effective.PublishesPackages)
+            throw new InvalidDataException("Cannot isolate package publication without disabling NuGet.");
 
         return isolated;
     }
@@ -130,6 +142,7 @@ public static class DeployerYamlReader
             new NuGetDeployConfig(false, "https://api.nuget.org/v3/index.json", "NUGET_API_KEY"),
             new GitHubDeployConfig(false, null, null, "GITHUB_TOKEN"),
             new GitHubPagesDeployConfig(false),
+            new MicrosoftStoreDeployConfig(false, new HashSet<string>()),
             new HashSet<string>(WellKnownPublishSecrets, StringComparer.OrdinalIgnoreCase),
             new HashSet<string>(WellKnownSigningSecrets, StringComparer.OrdinalIgnoreCase));
     }
@@ -281,6 +294,24 @@ public static class DeployerYamlReader
         return new GitHubPagesDeployConfig(enabled);
     }
 
+    private static MicrosoftStoreDeployConfig ParseMicrosoftStoreSection(YamlMappingNode root)
+    {
+        var secretNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        if (!TryGetMappingValue(root, "microsoftStore", out var storeNode) ||
+            storeNode is not YamlMappingNode store)
+        {
+            return new MicrosoftStoreDeployConfig(false, secretNames);
+        }
+
+        var enabled = !TryGetMappingValue(store, "enabled", out var enabledNode) ||
+                      enabledNode is not YamlScalarNode enabledScalar ||
+                      !bool.TryParse(enabledScalar.Value, out var parsedEnabled) ||
+                      parsedEnabled;
+
+        ExtractSecretNames(store, secretNames);
+        return new MicrosoftStoreDeployConfig(enabled, secretNames);
+    }
+
     private static void CollectSigningSecrets(YamlNode node, HashSet<string> signingSecrets)
     {
         if (node is YamlMappingNode mapping)
@@ -291,7 +322,7 @@ public static class DeployerYamlReader
                     string.Equals(scalar.Value, "signing", StringComparison.OrdinalIgnoreCase) &&
                     child.Value is YamlMappingNode signingMapping)
                 {
-                    ExtractSecretNamesFromSigning(signingMapping, signingSecrets);
+                    ExtractSecretNames(signingMapping, signingSecrets);
                 }
                 else
                 {
@@ -308,9 +339,9 @@ public static class DeployerYamlReader
         }
     }
 
-    private static void ExtractSecretNamesFromSigning(YamlMappingNode signing, HashSet<string> signingSecrets)
+    private static void ExtractSecretNames(YamlMappingNode section, HashSet<string> secretNames)
     {
-        foreach (var entry in signing.Children)
+        foreach (var entry in section.Children)
         {
             if (entry.Value is YamlMappingNode valueMapping)
             {
@@ -318,13 +349,13 @@ public static class DeployerYamlReader
                     nameNode is YamlScalarNode nameScalar &&
                     !string.IsNullOrWhiteSpace(nameScalar.Value))
                 {
-                    signingSecrets.Add(nameScalar.Value.Trim());
+                    secretNames.Add(nameScalar.Value.Trim());
                 }
                 else if (TryGetMappingValue(valueMapping, "key", out var keyNode) &&
                          keyNode is YamlScalarNode keyScalar &&
                          !string.IsNullOrWhiteSpace(keyScalar.Value))
                 {
-                    signingSecrets.Add(keyScalar.Value.Trim());
+                    secretNames.Add(keyScalar.Value.Trim());
                 }
             }
         }
