@@ -369,7 +369,7 @@ public class RemoteWorkerBackgroundService : BackgroundService
                 var publishSecretNames = configSummary.PublishSecretNames;
                 var signingSecretNames = configSummary.SigningSecretNames;
                 string? isolatedGitHubConfig = null;
-                if (job.Kind == JobKind.Deploy && nugetConfig.Enabled && githubConfig.Enabled)
+                if (job.Kind == JobKind.Deploy && nugetConfig.Enabled && configSummary.PublishesPackages)
                 {
                     var originalYamlPath = Path.Combine(localPath, "deployer.yaml");
                     if (!File.Exists(originalYamlPath))
@@ -553,10 +553,18 @@ public class RemoteWorkerBackgroundService : BackgroundService
                             githubPublishEnvVars["GITHUB_TOKEN"] = githubToken;
                         }
 
+                        var storeSecretNames = configSummary.MicrosoftStore.SecretNames;
+                        foreach (var name in storeSecretNames)
+                        {
+                            if (allSecrets.TryGetValue(name, out var value))
+                                githubPublishEnvVars[name] = value;
+                        }
+
                         var githubScrubKeys = publishSecretNames
                             .Where(k => !string.Equals(k, "GITHUB_TOKEN", StringComparison.OrdinalIgnoreCase)
                                      && !string.Equals(k, "GH_TOKEN", StringComparison.OrdinalIgnoreCase)
-                                     && !string.Equals(k, githubConfig.TokenSecretName, StringComparison.OrdinalIgnoreCase))
+                                     && !string.Equals(k, githubConfig.TokenSecretName, StringComparison.OrdinalIgnoreCase)
+                                     && !storeSecretNames.Contains(k))
                             .ToList();
 
                         result = await DeployerRunner.RunAsync(
@@ -738,7 +746,7 @@ public class RemoteWorkerBackgroundService : BackgroundService
                             }
 
                             var manifest = new NuGetReleaseManifest(project.Id, sha, identities[0].Identity.Version,
-                                nugetConfig.Source, nugetConfig.ApiKeySecretName, githubConfig.Enabled,
+                                nugetConfig.Source, nugetConfig.ApiKeySecretName, configSummary.PublishesPackages,
                                 identities.Select(p => new NuGetReleasePackage(p.Identity.Id,
                                     p.Identity.Version, $"packages/{p.Identity.Id}.nupkg", p.Identity.Sha256,
                                     p.Identity.ContentHash)).ToList(), DateTimeOffset.UtcNow);
@@ -779,7 +787,7 @@ public class RemoteWorkerBackgroundService : BackgroundService
                         return (false, "NuGet recovery was not verified.");
                     if (!existingRelease.Manifest.RequiresGitHubPublish)
                         return (true, null);
-                    if (!githubConfig.Enabled)
+                    if (!configSummary.PublishesPackages)
                         return (false, "Stored release requires GitHub publication, but the validated source configuration does not enable it.");
                     return await RunGitHubDeployAsync(token);
                 }
@@ -801,7 +809,7 @@ public class RemoteWorkerBackgroundService : BackgroundService
                         RunPackAsync,
                         VerifyInventoryAsync,
                         nugetConfig.Enabled ? RunPushAsync : null,
-                        githubConfig.Enabled ? RunGitHubDeployAsync : null,
+                        configSummary.PublishesPackages ? RunGitHubDeployAsync : null,
                         jobCt);
                     success = releaseResult.Success;
                     error = releaseResult.Error;
@@ -809,7 +817,7 @@ public class RemoteWorkerBackgroundService : BackgroundService
                 else if (job.Kind == JobKind.Deploy)
                 {
                     Func<CancellationToken, Task<(bool Success, string? Error)>> deployAction =
-                        githubConfig.Enabled ? RunGitHubDeployAsync : RunDeployerAsync;
+                        configSummary.PublishesPackages ? RunGitHubDeployAsync : RunDeployerAsync;
 
                     var standardResult = await WorkerDeploymentPipeline.RunAsync(
                         job,

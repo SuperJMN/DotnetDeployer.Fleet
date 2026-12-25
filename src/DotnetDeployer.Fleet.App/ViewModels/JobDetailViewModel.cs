@@ -263,6 +263,9 @@ public partial class JobDetailViewModel : ReactiveObject, IHaveHeader, IDisposab
             "nuget.push" => "Pushing NuGet",
             "github.deploy" => "Publishing to GitHub Releases",
             "github.pages.deploy" => "Publishing to GitHub Pages",
+            "microsoft.store.deploy" => "Submitting to the Microsoft Store",
+            "microsoft.store.upload" => "Uploading to the Microsoft Store",
+            "microsoft.store.commit" => "Waiting for the Microsoft Store",
             "github.release.create" => "Creating GitHub release",
             "github.release.upload" => "Uploading release asset",
             _ when name.StartsWith("package.export.godot.") =>
