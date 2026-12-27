@@ -11,7 +11,8 @@ namespace DotnetDeployer.Fleet.GooApp.Design;
 /// because every page paints an opaque background.
 /// <para>
 /// Redrawing the whole window avoids the bars too, but takes that television over half a second.
-/// Goo has no public way to change any of this, so it replaces one of the Vulkan functions Goo calls.
+/// Goo has no public way to change any of this, so it replaces one of the Vulkan functions Goo calls
+/// and turns off the copies Goo makes when scrolling.
 /// A test checks that it can still be found. Try without it on every update of Goo.
 /// </para>
 /// </summary>
@@ -20,6 +21,7 @@ internal static unsafe class TileRedraw
     private const BindingFlags Members = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
     private const int LoadOpLoad = 0;
     private const int LoadOpClear = 1;
+    private const uint CopyDestination = 2;
 
     /// <summary>A multiple of the tile sizes in use, which are 16 or 32 pixels.</summary>
     private const int Tile = 32;
@@ -30,6 +32,7 @@ internal static unsafe class TileRedraw
     private static readonly FieldInfo? Swapchain = VulkanTarget?.GetField("generation", Members);
     private static readonly PropertyInfo? Size = Swapchain?.FieldType.GetProperty("SwapchainExtent", Members);
     private static readonly PropertyInfo? Rotation = Swapchain?.FieldType.GetProperty("PreTransformCode", Members);
+    private static readonly FieldInfo? Usage = Swapchain?.FieldType.GetField("imageUsage", Members);
     private static readonly int BeginRenderingIndex = IndexOf("vkCmdBeginRendering");
 
     private static delegate* unmanaged[Cdecl]<nint, RenderingInfo*, void> beginRendering;
@@ -37,7 +40,7 @@ internal static unsafe class TileRedraw
     private static volatile int height;
 
     public static bool IsAvailable =>
-        Target is not null && Functions is not null && Size is not null && Rotation is not null && BeginRenderingIndex >= 0;
+        Target is not null && Functions is not null && Size is not null && Rotation is not null && Usage is not null && BeginRenderingIndex >= 0;
 
     public static void Apply(Window window)
     {
@@ -51,6 +54,7 @@ internal static unsafe class TileRedraw
                 return;
 
             ReadSize(target);
+            DrawWhenScrolling(target);
             Replace(target);
         };
     }
@@ -67,6 +71,16 @@ internal static unsafe class TileRedraw
         height = isRotated ? 0 : SizeOf("height");
 
         int SizeOf(string side) => Convert.ToInt32(size.GetType().GetField(side, Members)!.GetValue(size));
+    }
+
+    /// <summary>
+    /// When scrolling, Goo copies what stays on screen instead of drawing it, which leaves a black line
+    /// on that television. It draws instead if it believes that the window takes no copies.
+    /// </summary>
+    private static void DrawWhenScrolling(object target)
+    {
+        if (Swapchain!.GetValue(target) is { } swapchain && Usage!.GetValue(swapchain) is uint usage && (usage & CopyDestination) != 0)
+            Usage.SetValue(swapchain, usage & ~CopyDestination);
     }
 
     private static void Replace(object target)

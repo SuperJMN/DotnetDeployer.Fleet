@@ -16,10 +16,13 @@ The layout adapts to the window, down to 360 × 360. `Viewport` holds the breakp
 
 ## What is missing
 
-- **Android.** `GooAndroid` runs on a TCL Smart TV Pro (Android 14, 32-bit, Mali-G52) with sample data and keys sent over ADB. It starts in about 3.5 s and uses about 200 MB. The physical remote has not been tried there.
+- **Android.** `GooAndroid` runs on a TCL Smart TV Pro (Android 14, 32-bit, Mali-G52) with sample data and keys sent over ADB. It uses about 200 MB. The physical remote has not been tried there.
 - **Phones without Vulkan 1.3.** Goo does not start on them, even on a recent Android. A Xiaomi 12T Pro (Android 15, Adreno 730) only offers Vulkan 1.1. The app shows the reason in its first screen. It works on an emulated phone with Android 15 and Vulkan 1.3.
-- **Black bars on the TV.** Partial redraws left black bars next to whatever changed. Redrawing the whole window removes them, but each frame then takes over half a second on that GPU. `Design/TileRedraw.cs` redraws only the tiles that change and keeps their contents, by replacing a Vulkan function inside Goo, which has no public option. It has not been tried on the TV yet, nor reported.
-- **Slow full redraws on the TV.** Any change that covers most of the window, such as opening a page, still costs that half second.
+- **Black bars on the TV.** Partial redraws left black bars next to whatever changed, and scrolling left a black line. `Design/TileRedraw.cs` avoids both from inside Goo, which has no public option: it redraws whole tiles and keeps their contents, and turns off the copies Goo makes when scrolling. Tried on the TV on 2026-12-27, dark and light, without bars. Not reported to Goo.
+- **Speed on the TV.** Moving the focus or opening a menu takes 0.05 to 0.07 s. A change that covers most of the window, such as opening a page, takes about half a second, and so do some key presses in Settings. The cause is unknown.
+- **Slow start on the TV.** The window appears after 3.3 s, stays black until 6.7 s and shows the projects after 10 s.
+- **Keyboard on the TV.** It covers the password field when signing in.
+- **Explanation screen on the TV.** After a crash, `StartActivity` does not show which button has the focus.
 - **Initial focus.** Opening the app focuses nothing until the first key.
 
 ## Requests filed with Goo
@@ -38,5 +41,5 @@ Goo 0.34.2 includes the six filed in its own repository. The adaptive shell is s
 
 ## Next steps
 
-1. Check on the TV that `TileRedraw` removes the bars and that moving the focus is quick.
+1. On the TV, keep the password field above the keyboard and find out why start-up and full redraws are slow.
 2. Try it on a real phone with Vulkan 1.3.
