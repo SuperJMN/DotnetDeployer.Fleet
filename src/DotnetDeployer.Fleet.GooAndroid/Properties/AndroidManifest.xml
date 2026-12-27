@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-  <!-- Coordinators usually answer over plain HTTP on the local network. -->
+  <!-- Coordinators usually answer over plain HTTP on the local network.
+       The bundled Vulkan driver is found only if the native libraries are extracted. -->
   <application
+    android:extractNativeLibs="true"
     android:allowBackup="true"
     android:icon="@mipmap/icon"
     android:banner="@drawable/tv_banner"

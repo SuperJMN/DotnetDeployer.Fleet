@@ -1,6 +1,7 @@
 using Android.App;
 using Android.Content;
 using Android.Content.PM;
+using Android.OS;
 using DotnetDeployer.Fleet.GooApp;
 using Android.Views;
 using Goo.Android;
@@ -12,10 +13,27 @@ namespace DotnetDeployer.Fleet.GooAndroid;
     ConfigurationChanges = HandledConfigChanges)]
 public sealed class MainActivity : GooActivity
 {
+    protected override void OnCreate(Bundle? savedInstanceState)
+    {
+        BundledDriver.Prepare(this);
+        base.OnCreate(savedInstanceState);
+    }
+
     private bool IsTelevision => PackageManager?.HasSystemFeature(PackageManager.FeatureLeanback) == true;
 
     /// <summary>The black bars that whole tiles avoid have only been seen on a television, so phones draw as Goo means to.</summary>
-    protected override Goo.Window CreateWindow() => FleetWindow.Create(hasRemote: IsTelevision, redrawsWholeTiles: IsTelevision);
+    protected override Goo.Window CreateWindow()
+    {
+        var window = FleetWindow.Create(hasRemote: IsTelevision, redrawsWholeTiles: IsTelevision);
+        window.FramePresented += OnFirstFrame;
+        return window;
+
+        void OnFirstFrame()
+        {
+            window.FramePresented -= OnFirstFrame;
+            BundledDriver.Worked(this);
+        }
+    }
 
     /// <summary>
     /// Turns the remote's OK into Enter. Goo gives it a key of its own, which presses buttons but
