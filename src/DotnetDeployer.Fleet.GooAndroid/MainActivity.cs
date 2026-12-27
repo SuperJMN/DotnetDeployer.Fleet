@@ -25,7 +25,7 @@ public sealed class MainActivity : GooActivity
         {
             if (told) return;
             told = true;
-            var text = $"{BundledDriver.Report}\nGoo draws with: {window.RenderingDevice}";
+            var text = $"{BundledDriver.Report}\nGoo draws with: {window.RenderingDevice.Kind}, {window.RenderingDevice.Name}";
             Android.Util.Log.Info("FleetGpu", text);
             RunOnUiThread(() => new AlertDialog.Builder(this).SetTitle("Fleet GPU test")!.SetMessage(text)!.SetPositiveButton("OK", (_, _) => { })!.Show());
         };
