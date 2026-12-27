@@ -1,6 +1,6 @@
 # Goo desktop app: where the experiment stands
 
-Resumed on 2026-12-23 and kept on the branch `claude/project-thread-t0u7cj` ([PR 124](https://github.com/SuperJMN/DotnetDeployer.Fleet/pull/124)). The Avalonia app is still the one that is released.
+It started in [PR 124](https://github.com/SuperJMN/DotnetDeployer.Fleet/pull/124). For now, releases carry it next to the Avalonia app, which is still the main one. To stop releasing it, remove `GooDesktop` and `GooAndroid` from `deployer.yaml`: if one of their packages cannot be generated, nothing is released.
 
 This refers to Goo 0.34.2 and Goo.Widgets 0.25.0.
 
@@ -8,7 +8,7 @@ This refers to Goo 0.34.2 and Goo.Widgets 0.25.0.
 
 `src/DotnetDeployer.Fleet.GooApp`, opened by `GooDesktop` and `GooAndroid`, covers sign in, projects, jobs, the job page with its live log, workers, secrets and settings, in light and dark. It was tried on Linux with Wayland and software Vulkan, with sample data.
 
-Not tried: a real GPU, Windows, macOS, the file dialogs, and a deploy or package build that succeeds.
+Not tried: a real GPU, Windows, macOS, the file dialogs, and starting a deploy or package build that succeeds.
 
 The layout adapts to the window, down to 360 × 360. `Viewport` holds the breakpoints: below 760 the sections move to the bottom, below 980 the rail loses its labels, and rows stack in two lines when their page has no room for columns. Where the panels of the job page do not fit, the log gets its own tab. A page keeps its state when the window is resized. It was checked at 360 × 640, 412 × 892, 800 × 600, 892 × 412, 960 × 540 and 1240 × 800.
 

@@ -35,7 +35,7 @@ github:
             keyPassword:
               from: env
               name: ANDROID_SIGNING_KEY_PASS
-    # Experimental apps drawn with Goo. Only for package builds of this branch.
+    # Experimental apps drawn with Goo, released next to the Avalonia ones for now.
     - project: src/DotnetDeployer.Fleet.GooDesktop/DotnetDeployer.Fleet.GooDesktop.csproj
       formats:
         - type: appimage

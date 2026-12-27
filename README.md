@@ -696,7 +696,7 @@ Coordinator and Workers are **separate processes**. The primary implementation a
 | `DotnetDeployer.Fleet.Api.Client` | Typed HTTP client used by the Desktop App |
 | `DotnetDeployer.Fleet.App` | Avalonia 12 shared ViewModels + Views |
 | `DotnetDeployer.Fleet.Desktop` | Desktop host (Windows / Linux / macOS) |
-| `DotnetDeployer.Fleet.GooDesktop` | Experimental desktop app drawn with [Goo](https://github.com/obselate/goo), not released |
+| `DotnetDeployer.Fleet.GooDesktop` | Experimental desktop app drawn with [Goo](https://github.com/obselate/goo) |
 | `DotnetDeployer.Fleet.Browser` | WebAssembly host (optional) |
 | `DotnetDeployer.Fleet.Android` | Android host |
 | `DotnetDeployer.Fleet.Tests` | xUnit unit tests |
@@ -781,9 +781,7 @@ dotnet run
 
 ### Goo Desktop App (experimental)
 
-A second desktop app, drawn with [Goo](https://github.com/obselate/goo) instead of Avalonia. It does the same job and shares the sign-in and theme with the main one, so both can be compared side by side. It is not part of the releases.
-
-To install it, build its packages with Fleet: add a project that tracks this branch, with polling off, and press **Queue Build** and pick `GooDesktop` or `GooAndroid` as the package project. The Avalonia apps are in the same list, and both kinds install side by side. Do not use **Deploy** on that project: it would publish the branch as a normal release.
+A second desktop app, drawn with [Goo](https://github.com/obselate/goo) instead of Avalonia. It does the same job and shares the sign-in and theme with the main one, so both can be compared side by side. Every release carries both: the files with `goo` in their name are this one. They have their own ids, so both apps install side by side.
 
 ```bash
 dotnet run --project src/DotnetDeployer.Fleet.GooDesktop
