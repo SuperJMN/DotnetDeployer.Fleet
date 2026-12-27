@@ -19,11 +19,12 @@ The layout adapts to the window, down to 360 × 360. `Viewport` holds the breakp
 - **Android.** `GooAndroid` runs on a TCL Smart TV Pro (Android 14, 32-bit, Mali-G52) with sample data and keys sent over ADB. It uses about 200 MB. The physical remote has not been tried there.
 - **Goo APK of release 1.0.1.** It closes when opened, because it was built before the fix in [PR 129](https://github.com/SuperJMN/DotnetDeployer.Fleet/pull/129). Use a later release.
 - **Phones without Vulkan 1.3.** Since 0.34.3 Goo draws them with the CPU instead of closing, and scrolling is jerky. On Adreno GPUs the app brings its own driver, Turnip, and draws with the GPU: see [`native/README.md`](../src/DotnetDeployer.Fleet.GooAndroid/native/README.md). Tried on a Xiaomi 12T Pro (Android 15, Adreno 730), whose own driver only has Vulkan 1.1: scrolling looks smooth there, though nobody measured it. Goo has no public way to choose the driver, which was suggested in [goo#1163](https://github.com/obselate/goo/issues/1163). Phones with other GPUs still use the CPU.
-- **Black bars on the TV.** Partial redraws left black bars next to whatever changed, and scrolling left a black line. `Design/TileRedraw.cs` avoids both from inside Goo, which has no public option: it redraws whole tiles and keeps their contents, and turns off the copies Goo makes when scrolling. Tried on the TV on 2026-12-27, dark and light, without bars. Not reported to Goo.
+- **Black bars on the TV.** Partial redraws left black bars next to whatever changed, and scrolling left a black line. `Design/TileRedraw.cs` avoids both from inside Goo, which has no public option: it redraws whole tiles and keeps their contents, and turns off the copies Goo makes when scrolling. Tried on the TV on 2026-12-27, dark and light, without bars. Goo 0.34.3 still needs it: without it the bars come back.
 - **Speed on the TV.** Moving the focus or opening a menu takes 0.05 to 0.07 s. A change that covers most of the window, such as opening a page, takes about half a second, and so do some key presses in Settings. The cause is unknown.
 - **Slow start on the TV.** The window appears after 3.3 s, stays black until 6.7 s and shows the projects after 10 s.
 - **Keyboard on the TV.** It covers the password field when signing in.
 - **Explanation screen on the TV.** After a crash, `StartActivity` does not show which button has the focus.
+- **Lost focus.** Seen once on the TV: a job ended while its ⋮ button had the focus, the list moved and the focus disappeared. OK did nothing and Back closed the app. Not reproduced.
 - **Initial focus.** Opening the app focuses nothing until the first key.
 
 ## Requests filed with Goo
