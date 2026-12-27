@@ -15,7 +15,8 @@
     <ApplicationId>com.superjmn.dotnetfleet.goo</ApplicationId>
     <ApplicationVersion>1</ApplicationVersion>
     <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
-    <ApplicationTitle>Fleet (Goo)</ApplicationTitle>
+    <!-- Also names the package file. -->
+    <ApplicationTitle>DotnetDeployer Fleet Goo</ApplicationTitle>
     <PublishTrimmed>false</PublishTrimmed>
     <RunAOTCompilation>false</RunAOTCompilation>
     <AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>

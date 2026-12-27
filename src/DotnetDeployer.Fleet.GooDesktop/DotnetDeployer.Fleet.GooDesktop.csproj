@@ -5,8 +5,13 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <IsPackable>false</IsPackable>
-    <Product>DotnetDeployer Fleet (Goo)</Product>
-    <AssemblyTitle>DotnetDeployer Fleet (Goo)</AssemblyTitle>
+    <!-- Names the packages, so no parentheses: DotnetDeployer rejects them in an AppImage that updates itself. -->
+    <Product>DotnetDeployer Fleet Goo</Product>
+    <AssemblyTitle>DotnetDeployer Fleet Goo</AssemblyTitle>
+    <Description>Coordinate DotnetDeployer builds and deployments across remote workers (experimental app drawn with Goo)</Description>
+    <PackageProjectUrl>https://github.com/SuperJMN/DotnetDeployer.Fleet</PackageProjectUrl>
+    <!-- Its own id, so its Linux packages install next to the released app. -->
+    <ApplicationId>io.github.superjmn.dotnetdeployer.fleet.goo</ApplicationId>
     <GooPackageId>io.github.superjmn.dotnetdeployer.fleet.goo</GooPackageId>
     <ApplicationIcon>..\DotnetDeployer.Fleet.Desktop\icon.ico</ApplicationIcon>
   </PropertyGroup>

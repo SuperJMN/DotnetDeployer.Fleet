@@ -783,6 +783,8 @@ dotnet run
 
 A second desktop app, drawn with [Goo](https://github.com/obselate/goo) instead of Avalonia. It does the same job and shares the sign-in and theme with the main one, so both can be compared side by side. It is not part of the releases.
 
+To install it, build its packages with Fleet: add a project that tracks this branch, with polling off, and press **Queue Build** and pick `GooDesktop` or `GooAndroid` as the package project. The Avalonia apps are in the same list, and both kinds install side by side. Do not use **Deploy** on that project: it would publish the branch as a normal release.
+
 ```bash
 dotnet run --project src/DotnetDeployer.Fleet.GooDesktop
 ```
