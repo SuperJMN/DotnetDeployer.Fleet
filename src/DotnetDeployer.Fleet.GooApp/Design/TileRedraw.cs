@@ -106,9 +106,10 @@ internal static unsafe class TileRedraw
             return area;
 
         var left = area.X / Tile * Tile;
-        var top = area.Y / Tile * Tile;
         var right = Math.Min(width, (area.X + area.Width + Tile - 1) / Tile * Tile);
-        var bottom = Math.Min(height, (area.Y + area.Height + Tile - 1) / Tile * Tile);
+        // Rows of tiles start at the bottom of the window: 1080 is not a multiple of 16, so it matters.
+        var top = Math.Max(0, height - (height - area.Y + Tile - 1) / Tile * Tile);
+        var bottom = height - (height - area.Y - area.Height) / Tile * Tile;
         return new Area(left, top, right - left, bottom - top);
     }
 

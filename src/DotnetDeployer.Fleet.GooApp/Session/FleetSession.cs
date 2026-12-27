@@ -352,7 +352,17 @@ internal sealed class FleetSession
             return;
 
         dialogOpener = null;
-        Application.Post(() => opener.Focus());
+        Application.Post(() => _ = FocusBehindDialog(opener));
+    }
+
+    /// <summary>
+    /// Goo refuses to focus anything behind a dialog until it has drawn a frame without it, which
+    /// takes a television a while.
+    /// </summary>
+    private async Task FocusBehindDialog(ElementHandle element)
+    {
+        for (var attempt = 0; attempt < 40 && Dialog.Value is null && !element.Focus(); attempt++)
+            await Task.Delay(50);
     }
 
     /// <summary>The button that opens a project's menu on the current page.</summary>
