@@ -12,11 +12,11 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <IsPackable>false</IsPackable>
     <!-- Its own id, so it installs next to the released app. -->
-    <ApplicationId>com.superjmn.dotnetfleet.goo</ApplicationId>
+    <ApplicationId>com.superjmn.dotnetfleet.goo.turnip</ApplicationId>
     <ApplicationVersion>1</ApplicationVersion>
     <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
     <!-- Also names the package file. -->
-    <ApplicationTitle>DotnetDeployer Fleet Goo</ApplicationTitle>
+    <ApplicationTitle>Fleet Goo Turnip</ApplicationTitle>
     <PublishTrimmed>false</PublishTrimmed>
     <RunAOTCompilation>false</RunAOTCompilation>
     <AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
@@ -30,6 +30,10 @@
          would replace the ones of Goo.Android. -->
     <PackageReference Include="Goo" ExcludeAssets="native" />
     <PackageReference Include="Goo.Android" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AndroidNativeLibrary Include="native\**\*.so" />
   </ItemGroup>
 
   <ItemGroup>

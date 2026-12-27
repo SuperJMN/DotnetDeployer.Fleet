@@ -12,10 +12,30 @@ namespace DotnetDeployer.Fleet.GooAndroid;
     ConfigurationChanges = HandledConfigChanges)]
 public sealed class MainActivity : GooActivity
 {
+    protected override void OnCreate(Android.OS.Bundle? savedInstanceState)
+    {
+        BundledDriver.Prepare(this);
+        base.OnCreate(savedInstanceState);
+    }
+
+    private Goo.Window Announce(Goo.Window window)
+    {
+        var told = false;
+        window.FramePresented += () =>
+        {
+            if (told) return;
+            told = true;
+            var text = $"{BundledDriver.Report}\nGoo draws with: {window.RenderingDevice}";
+            Android.Util.Log.Info("FleetGpu", text);
+            RunOnUiThread(() => new AlertDialog.Builder(this).SetTitle("Fleet GPU test")!.SetMessage(text)!.SetPositiveButton("OK", (_, _) => { })!.Show());
+        };
+        return window;
+    }
+
     private bool IsTelevision => PackageManager?.HasSystemFeature(PackageManager.FeatureLeanback) == true;
 
     /// <summary>The black bars that whole tiles avoid have only been seen on a television, so phones draw as Goo means to.</summary>
-    protected override Goo.Window CreateWindow() => FleetWindow.Create(hasRemote: IsTelevision, redrawsWholeTiles: IsTelevision);
+    protected override Goo.Window CreateWindow() => Announce(FleetWindow.Create(hasRemote: IsTelevision, redrawsWholeTiles: IsTelevision));
 
     /// <summary>
     /// Turns the remote's OK into Enter. Goo gives it a key of its own, which presses buttons but

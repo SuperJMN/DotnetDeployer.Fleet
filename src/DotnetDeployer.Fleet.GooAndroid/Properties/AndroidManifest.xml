@@ -2,6 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
   <!-- Coordinators usually answer over plain HTTP on the local network. -->
   <application
+    android:extractNativeLibs="true"
     android:allowBackup="true"
     android:icon="@mipmap/icon"
     android:banner="@drawable/tv_banner"
