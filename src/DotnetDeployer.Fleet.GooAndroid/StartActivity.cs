@@ -7,7 +7,7 @@ using Android.Widget;
 namespace DotnetDeployer.Fleet.GooAndroid;
 
 /// <summary>
-/// Opens the app, or explains why it cannot. It draws with Android's own controls because the
+/// Opens the app, or explains first why it closed the last time. It draws with Android's own controls because the
 /// explanation is needed exactly when Goo does not work.
 /// </summary>
 [Activity(MainLauncher = true, Exported = true, Theme = "@android:style/Theme.DeviceDefault.DayNight")]

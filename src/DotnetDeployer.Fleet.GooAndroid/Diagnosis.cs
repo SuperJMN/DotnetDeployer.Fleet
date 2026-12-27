@@ -7,14 +7,11 @@ using JavaFile = Java.IO.File;
 
 namespace DotnetDeployer.Fleet.GooAndroid;
 
-/// <summary>Finds out why the app cannot open here, or why it closed the last time.</summary>
+/// <summary>Finds out why the app closed the last time.</summary>
 internal static class Diagnosis
 {
     private const int MaxTrace = 6000;
     private const string Seen = "last-exit-seen";
-
-    /// <summary>Goo's minimum, 1.3, the way Android writes Vulkan versions.</summary>
-    private const int RequiredVulkan = (1 << 22) | (3 << 12);
 
     /// <summary>Keeps the next unhandled exception, which Android itself does not remember.</summary>
     public static void RecordCrashes(Context context)
@@ -24,17 +21,9 @@ internal static class Diagnosis
         AppDomain.CurrentDomain.UnhandledException += (_, args) => Write(file, args.ExceptionObject);
     }
 
-    /// <summary>What is wrong, or null when there is nothing to tell. A crash is told only once.</summary>
-    public static string? Find(Context context)
-    {
-        var problems = new[] { MissingVulkan(context), LastCrash(context) }.OfType<string>().ToList();
-        return problems.Count == 0 ? null : string.Join("\n\n", [.. problems, Describe(context)]);
-    }
-
-    private static string? MissingVulkan(Context context) =>
-        context.PackageManager!.HasSystemFeature(PackageManager.FeatureVulkanHardwareVersion, RequiredVulkan)
-            ? null
-            : "This device does not offer Vulkan 1.3, which Goo needs to draw.";
+    /// <summary>How it closed, or null when there is nothing to tell. A crash is told only once.</summary>
+    public static string? Find(Context context) =>
+        LastCrash(context) is { } crash ? $"{crash}\n\n{Describe(context)}" : null;
 
     private static string? LastCrash(Context context)
     {
