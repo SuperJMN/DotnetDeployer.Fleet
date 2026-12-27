@@ -1,0 +1,13 @@
+global using CSharpFunctionalExtensions;
+global using DotnetDeployer.Fleet.Api.Client;
+global using DotnetDeployer.Fleet.App.ViewModels;
+global using DotnetDeployer.Fleet.Core.Domain;
+global using DotnetDeployer.Fleet.GooApp.Design;
+global using DotnetDeployer.Fleet.GooApp.Dialogs;
+global using DotnetDeployer.Fleet.GooApp.Pages;
+global using DotnetDeployer.Fleet.GooApp.Session;
+global using Goo;
+global using Goo.Widgets;
+global using MenuItem = Goo.Widgets.MenuItem;
+global using Tone = DotnetDeployer.Fleet.App.ViewModels.Tone;
+global using WidgetTone = Goo.Widgets.Tone;

@@ -8,12 +8,16 @@
     <Project Path="src/DotnetDeployer.Fleet.Core/DotnetDeployer.Fleet.Core.csproj" />
     <Project Path="src/DotnetDeployer.Fleet.Feeds/DotnetDeployer.Fleet.Feeds.csproj" />
     <Project Path="src/DotnetDeployer.Fleet.Desktop/DotnetDeployer.Fleet.Desktop.csproj" />
+    <Project Path="src/DotnetDeployer.Fleet.GooAndroid/DotnetDeployer.Fleet.GooAndroid.csproj" />
+    <Project Path="src/DotnetDeployer.Fleet.GooApp/DotnetDeployer.Fleet.GooApp.csproj" />
+    <Project Path="src/DotnetDeployer.Fleet.GooDesktop/DotnetDeployer.Fleet.GooDesktop.csproj" />
     <Project Path="src/DotnetDeployer.Fleet.Tooling/DotnetDeployer.Fleet.Tooling.csproj" />
     <Project Path="src/DotnetDeployer.Fleet.Worker/DotnetDeployer.Fleet.Worker.csproj" />
     <Project Path="src/DotnetFleet.Tool/DotnetFleet.Tool.csproj" />
     <Project Path="src/DotnetDeployer.Fleet.App/DotnetDeployer.Fleet.App.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/DotnetDeployer.Fleet.GooApp.Tests/DotnetDeployer.Fleet.GooApp.Tests.csproj" />
     <Project Path="tests/DotnetDeployer.Fleet.Tests/DotnetDeployer.Fleet.Tests.csproj" />
   </Folder>
 </Solution>
