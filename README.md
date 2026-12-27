@@ -696,11 +696,13 @@ Coordinator and Workers are **separate processes**. The primary implementation a
 | `DotnetDeployer.Fleet.Api.Client` | Typed HTTP client used by the Desktop App |
 | `DotnetDeployer.Fleet.App` | Avalonia 12 shared ViewModels + Views |
 | `DotnetDeployer.Fleet.Desktop` | Desktop host (Windows / Linux / macOS) |
-| `DotnetDeployer.Fleet.GooDesktop` | Experimental desktop app drawn with [Goo](https://github.com/obselate/goo) |
+| `DotnetDeployer.Fleet.GooApp` | Experimental app drawn with [Goo](https://github.com/obselate/goo), opened by the two hosts below |
+| `DotnetDeployer.Fleet.GooDesktop` | Desktop host of the Goo app |
+| `DotnetDeployer.Fleet.GooAndroid` | Android host of the Goo app |
 | `DotnetDeployer.Fleet.Browser` | WebAssembly host (optional) |
 | `DotnetDeployer.Fleet.Android` | Android host |
 | `DotnetDeployer.Fleet.Tests` | xUnit unit tests |
-| `DotnetDeployer.Fleet.GooDesktop.Tests` | xUnit unit tests of the Goo app |
+| `DotnetDeployer.Fleet.GooApp.Tests` | xUnit unit tests of the Goo app |
 
 ### Worker Lifecycle
 
