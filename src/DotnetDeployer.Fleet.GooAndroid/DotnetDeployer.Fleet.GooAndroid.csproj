@@ -20,6 +20,9 @@
     <PublishTrimmed>false</PublishTrimmed>
     <RunAOTCompilation>false</RunAOTCompilation>
     <AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
+    <!-- A release builds this twice. With marshal methods, the second package lacks the native functions its
+         Java code expects and the app dies at startup. The Avalonia app has the same setting. -->
+    <AndroidEnableMarshalMethods>false</AndroidEnableMarshalMethods>
   </PropertyGroup>
 
   <ItemGroup>
