@@ -18,7 +18,7 @@ using DialogOption = Zafiro.Avalonia.Dialogs.Option;
 
 namespace DotnetDeployer.Fleet.App.ViewModels;
 
-[Section(name: "Secrets", icon: "mdi-key-outline", sortIndex: 3)]
+[Section(name: "Secrets", icon: "ph:key-duotone", sortIndex: 3)]
 public partial class SecretsViewModel : ReactiveObject, IHaveHeader, IDisposable
 {
     private readonly FleetApiClient _client;
@@ -64,7 +64,7 @@ public partial class SecretsViewModel : ReactiveObject, IHaveHeader, IDisposable
 
         Header = Observable.Return<object>(new SectionHeader("Secrets",
             "Shared by every project; project secrets override them",
-            new HeaderAction("Refresh", "mdi-refresh", RefreshCommand)));
+            new HeaderAction("Refresh", "ph:arrows-clockwise-bold", RefreshCommand)));
     }
 
     public ReactiveCommand<Unit, Maybe<Result>> RefreshCommand { get; }

@@ -24,7 +24,7 @@
                 Padding="12"
                 Margin="0,0,0,8">
             <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
-                <ContentControl Content="{Icon mdi-alert-circle}"
+                <ContentControl Content="{Icon ph:warning-circle-fill}"
                                 IconOptions.Size="20"
                                 IconOptions.Fill="{DynamicResource ToneDangerBrush}"
                                 VerticalAlignment="Top" />
@@ -34,7 +34,7 @@
                 </StackPanel>
                 <EnhancedButton Grid.Column="2"
                                 Content="Show error in log"
-                                Icon="{Icon mdi-text-box-search-outline}"
+                                Icon="{Icon ph:file-magnifying-glass-duotone}"
                                 Command="{Binding ShowErrorInLogCommand}"
                                 VerticalAlignment="Center"
                                 ToolTip.Tip="Open the log at the first error line" />
@@ -51,7 +51,7 @@
                 Padding="12"
                 Margin="0,0,0,8">
             <StackPanel Orientation="Horizontal" Spacing="10">
-                <ContentControl Content="{Icon mdi-progress-clock}"
+                <ContentControl Content="{Icon ph:hourglass-medium-duotone}"
                                 IconOptions.Size="20"
                                 IconOptions.Fill="{DynamicResource ToneInfoBrush}"
                                 VerticalAlignment="Top" />
@@ -72,7 +72,7 @@
                 Padding="12"
                 Margin="0,0,0,8">
             <StackPanel Orientation="Horizontal" Spacing="10">
-                <ContentControl Content="{Icon mdi-check-decagram}"
+                <ContentControl Content="{Icon ph:seal-check-fill}"
                                 IconOptions.Size="20"
                                 IconOptions.Fill="{DynamicResource ToneSuccessBrush}"
                                 VerticalAlignment="Top" />
@@ -94,7 +94,7 @@
                 Padding="10,6"
                 Margin="0,0,0,8">
             <FlexPanel Wrap="Wrap" Gap="8" AlignItems="Center">
-                <ContentControl Content="{Icon mdi-wrench}"
+                <ContentControl Content="{Icon ph:wrench-duotone}"
                                 IconOptions.Size="14"
                                 IconOptions.Fill="{DynamicResource ToneInfoBrush}"
                                 VerticalAlignment="Center" />
@@ -125,7 +125,7 @@
                                 <TextBlock Grid.Column="1" Text="{Binding SizeText}"
                                            Opacity="0.65" VerticalAlignment="Center" />
                                 <EnhancedButton Grid.Column="2" Content="Save"
-                                                Icon="{Icon mdi-download}"
+                                                Icon="{Icon ph:download-simple-duotone}"
                                                 Command="{Binding SaveCommand}"
                                                 Grid.RowSpan="2" />
                                 <TextBlock Grid.Row="1" Grid.Column="0" Text="{Binding Sha256Text}"
@@ -196,7 +196,7 @@
                                  Text="{Binding SearchText}" />
                         <TextBlock VerticalAlignment="Center" FontSize="11" Opacity="0.7"
                                    Text="{Binding SearchResultText}" />
-                        <EnhancedButton Icon="{Icon mdi-chevron-down}" Padding="6,4"
+                        <EnhancedButton Icon="{Icon ph:caret-down-bold}" Classes="Icon"
                                         Command="{Binding NextSearchResultCommand}"
                                         ToolTip.Tip="Next match"
                                         AutomationProperties.Name="Next match" />
@@ -206,7 +206,7 @@
                                   SelectedValue="{Binding MinSeverity}"
                                   MinWidth="160"
                                   ToolTip.Tip="Which log lines to show" />
-                        <EnhancedButton Content="Copy all" Icon="{Icon mdi-content-copy}"
+                        <EnhancedButton Content="Copy all" Icon="{Icon ph:copy-duotone}"
                                         Command="{Binding CopyLogsCommand}"
                                         ToolTip.Tip="Copy every log line to the clipboard, including the ones the filter hides" />
                         <TextBlock VerticalAlignment="Center" FontSize="11" Opacity="0.7"

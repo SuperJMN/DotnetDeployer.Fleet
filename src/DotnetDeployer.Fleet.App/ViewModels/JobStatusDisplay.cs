@@ -24,19 +24,19 @@ public static class JobStatusDisplay
 
     public static string IconCode(JobStatus status, NuGetVerificationStatus? nuGetVerification) =>
         status == JobStatus.Succeeded && nuGetVerification == NuGetVerificationStatus.Verified
-            ? "mdi-check-decagram"
+            ? "ph:seal-check-fill"
             : IconCode(status);
 
     public static string IconCode(JobStatus status) => status switch
     {
-        JobStatus.Queued => "mdi-clock-outline",
-        JobStatus.Assigned => "mdi-account-arrow-right-outline",
-        JobStatus.Running => "mdi-rocket-launch",
-        JobStatus.Succeeded => "mdi-check-circle",
-        JobStatus.Failed => "mdi-alert-circle",
-        JobStatus.Cancelled => "mdi-cancel",
-        JobStatus.AwaitingNuGetIndex => "mdi-clock-outline",
-        _ => "mdi-help-circle-outline"
+        JobStatus.Queued => "ph:clock-duotone",
+        JobStatus.Assigned => "ph:user-switch-duotone",
+        JobStatus.Running => "ph:rocket-launch-duotone",
+        JobStatus.Succeeded => "ph:check-circle-fill",
+        JobStatus.Failed => "ph:warning-circle-fill",
+        JobStatus.Cancelled => "ph:prohibit-bold",
+        JobStatus.AwaitingNuGetIndex => "ph:clock-duotone",
+        _ => "ph:question-duotone"
     };
 
     public static Tone Tone(JobStatus status) => status switch

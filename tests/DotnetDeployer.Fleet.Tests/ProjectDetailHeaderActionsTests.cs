@@ -28,10 +28,10 @@ public sealed class ProjectDetailHeaderActionsTests
         var header = (SectionHeader)await vm.Header.FirstAsync();
 
         var secrets = header.Actions.Should().ContainSingle(action => action.Text == "Project Secrets").Subject;
-        secrets.IconCode.Should().Be("mdi-key-outline");
+        secrets.IconCode.Should().Be("ph:key-duotone");
         secrets.Command.Should().BeSameAs(vm.OpenSecretsCommand);
         var clear = header.Actions.Should().ContainSingle(action => action.Text == "Clear Jobs").Subject;
-        clear.IconCode.Should().Be("mdi-delete-sweep-outline");
+        clear.IconCode.Should().Be("ph:broom-duotone");
         clear.Command.Should().BeSameAs(vm.ClearFinishedJobsCommand);
     }
 

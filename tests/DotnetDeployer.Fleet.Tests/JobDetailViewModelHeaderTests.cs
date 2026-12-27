@@ -164,7 +164,7 @@ public sealed class JobDetailViewModelHeaderTests
     public void DestructiveHeaderAction_ShouldNotBeRenderedAsPrimaryOrSecondary()
     {
         var command = Substitute.For<System.Windows.Input.ICommand>();
-        var action = new HeaderAction("Cancel", "mdi-stop-circle-outline", command, isDestructive: true);
+        var action = new HeaderAction("Cancel", "ph:stop-circle-duotone", command, isDestructive: true);
 
         action.IsDestructiveCommand.Should().BeTrue();
         action.IsPrimaryCommand.Should().BeFalse();
@@ -209,7 +209,7 @@ public sealed class JobDetailViewModelHeaderTests
         var header = (SectionHeader)await vm.Header.FirstAsync();
 
         vm.StatusText.Should().Be("Failed");
-        vm.StatusIcon.Source.Should().Be("mdi-alert-circle");
+        vm.StatusIcon.Source.Should().Be("ph:warning-circle-fill");
         vm.StatusTone.Should().Be(Tone.Danger);
         header.Subtitle.Should().StartWith("Status: Failed · ");
     }

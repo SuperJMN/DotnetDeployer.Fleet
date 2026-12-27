@@ -27,7 +27,7 @@ public class JobPhaseTreeTests
 
         tree.Phases.Single().Should().BeSameAs(container);
         tree.Phases.Single().Content.Should().BeSameAs(row);
-        row.Icon.Source.Should().Be("mdi-check-circle");
+        row.Icon.Source.Should().Be("ph:check-circle-fill");
         row.Tone.Should().Be(Tone.Success);
         row.DurationText.Should().Be("0:01");
     }
@@ -57,7 +57,7 @@ public class JobPhaseTreeTests
 
         tree.Phases.Single().Content.Children.Single().Should().BeSameAs(childContainer);
         tree.Phases.Single().Content.Children.Single().Content.Should().BeSameAs(childRow);
-        childRow.Icon.Source.Should().Be("mdi-check-circle");
+        childRow.Icon.Source.Should().Be("ph:check-circle-fill");
         childRow.Tone.Should().Be(Tone.Success);
         childRow.DurationText.Should().Be("0:00");
     }
@@ -80,7 +80,7 @@ public class JobPhaseTreeTests
                 id: phase.Id)
         ]);
 
-        row.Icon.Source.Should().Be("mdi-close-circle");
+        row.Icon.Source.Should().Be("ph:x-circle-fill");
         row.Tone.Should().Be(Tone.Danger);
     }
 
@@ -92,7 +92,7 @@ public class JobPhaseTreeTests
         tree.Refresh([Phase("worker.deployer.invoke", startedAt: DateTimeOffset.UtcNow)]);
 
         var row = tree.Phases.Single().Content;
-        row.Icon.Source.Should().Be("mdi-progress-clock");
+        row.Icon.Source.Should().Be("ph:hourglass-medium-duotone");
         row.Tone.Should().Be(Tone.Info);
     }
 

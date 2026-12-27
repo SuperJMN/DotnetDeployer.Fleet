@@ -1,7 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="clr-namespace:DotnetDeployer.Fleet.App.ViewModels"
-             xmlns:icons="clr-namespace:Optris.Icons.Avalonia;assembly=Optris.Icons.Avalonia"
              xmlns:theming="clr-namespace:DotnetDeployer.Fleet.App.Theming"
              x:Class="DotnetDeployer.Fleet.App.Views.WorkersView"
              x:DataType="vm:WorkersViewModel">
@@ -71,7 +70,7 @@
                                         <StackPanel Orientation="Horizontal" Spacing="4"
                                                     VerticalAlignment="Center"
                                                     IsVisible="{Binding Worker.Version, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                            <ContentControl Content="{Icon mdi-alert}"
+                                            <ContentControl Content="{Icon ph:warning-fill}"
                                                             IconOptions.Size="13"
                                                             IconOptions.Fill="{DynamicResource ToneWarningBrush}"
                                                             VerticalAlignment="Center"
@@ -122,12 +121,12 @@
                                                        FormatString="N0" />
                                         <EnhancedButton Grid.Column="1"
                                                         Content="Save"
-                                                        Icon="{Icon mdi-content-save}"
+                                                        Icon="{Icon ph:floppy-disk-duotone}"
                                                         Command="{Binding SaveConfigCommand}" />
                                     </Grid>
                                     <StackPanel Orientation="Horizontal" Spacing="4"
                                                 IsVisible="{Binding IsSaved}">
-                                        <ContentControl Content="{Icon mdi-check}"
+                                        <ContentControl Content="{Icon ph:check-bold}"
                                                         IconOptions.Size="13"
                                                         IconOptions.Fill="{DynamicResource ToneSuccessBrush}"
                                                         VerticalAlignment="Center" />
@@ -138,17 +137,23 @@
                             </FlexPanel>
 
                             <!-- Removing a worker is rare and destructive: keep it behind a menu. -->
-                            <EnhancedButton Grid.Column="1" VerticalAlignment="Top" ToolTip.Tip="More actions" AutomationProperties.Name="More actions">
+                            <EnhancedButton Grid.Column="1"
+                                            Icon="{Icon ph:dots-three-vertical-bold}"
+                                            Classes="Icon"
+                                            Background="Transparent"
+                                            BorderThickness="0"
+                                            VerticalAlignment="Top"
+                                            ToolTip.Tip="More actions"
+                                            AutomationProperties.Name="More actions">
                                 <EnhancedButton.Flyout>
                                     <MenuFlyout Placement="BottomEdgeAlignedRight">
                                         <MenuItem Header="Remove worker…" Command="{Binding RemoveCommand}">
                                             <MenuItem.Icon>
-                                                <icons:Icon Value="mdi-delete-outline" />
+                                                <ContentControl Content="{Icon ph:trash-duotone}" />
                                             </MenuItem.Icon>
                                         </MenuItem>
                                     </MenuFlyout>
                                 </EnhancedButton.Flyout>
-                                <icons:Icon Value="mdi-dots-vertical" />
                             </EnhancedButton>
                         </Grid>
                     </Border>

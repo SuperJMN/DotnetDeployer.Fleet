@@ -125,6 +125,46 @@ public sealed class SecretIsolationTests
     }
 
     [Fact]
+    public void Microsoft_Store_credentials_are_publish_secrets()
+    {
+        var config = DeployerYamlReader.ParseConfig("""
+            microsoftStore:
+              tenantId: 11111111-1111-1111-1111-111111111111
+              clientId: 22222222-2222-2222-2222-222222222222
+              clientSecret:
+                from: env
+                name: MY_STORE_SECRET
+            """);
+
+        config.MicrosoftStore.Enabled.Should().BeTrue();
+        config.PublishSecretNames.Should().Contain("MY_STORE_SECRET", "build, tests and packaging must not receive it");
+        config.MicrosoftStore.SecretNames.Should().Equal(["MY_STORE_SECRET"], "the tenant and the client are literals");
+    }
+
+    [Theory]
+    [InlineData(true, false, true)]
+    [InlineData(false, true, true)]
+    [InlineData(false, false, false)]
+    public void Packages_are_published_to_GitHub_or_to_the_Microsoft_Store(bool github, bool store, bool publishes)
+    {
+        var yaml = $"""
+            nuget:
+              enabled: true
+            github:
+              enabled: {(github ? "true" : "false")}
+            microsoftStore:
+              enabled: {(store ? "true" : "false")}
+            """;
+
+        DeployerYamlReader.ParseConfig(yaml).PublishesPackages.Should().Be(publishes);
+        var isolate = () => DeployerYamlReader.DisableNuGetPublishing(yaml);
+        if (publishes)
+            DeployerYamlReader.ParseConfig(isolate()).PublishesPackages.Should().BeTrue();
+        else
+            isolate.Should().Throw<InvalidDataException>();
+    }
+
+    [Fact]
     public void Fleet_deployer_yaml_separates_android_signing_from_publish_tokens()
     {
         var fleetYaml = """

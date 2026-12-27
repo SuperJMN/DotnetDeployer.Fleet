@@ -18,7 +18,7 @@ using Zafiro.UI.Shell.Utils;
 
 namespace DotnetDeployer.Fleet.App.ViewModels;
 
-[Section(name: "Jobs", icon: "mdi-history", sortIndex: 1)]
+[Section(name: "Jobs", icon: "ph:clock-counter-clockwise-duotone", sortIndex: 1)]
 public partial class BuildsViewModel : ReactiveObject, IHaveHeader, IDisposable
 {
     private readonly IConnectedFleetClientContext clientContext;
@@ -95,8 +95,8 @@ public partial class BuildsViewModel : ReactiveObject, IHaveHeader, IDisposable
 
         Header = Observable.Return<object>(new SectionHeader("Jobs",
             "Builds and deploys of all projects, newest first",
-            new HeaderAction("Clear Jobs", "mdi-delete-sweep-outline", ClearFinishedJobsCommand),
-            new HeaderAction("Refresh", "mdi-refresh", RefreshCommand)));
+            new HeaderAction("Clear Jobs", "ph:broom-duotone", ClearFinishedJobsCommand),
+            new HeaderAction("Refresh", "ph:arrows-clockwise-bold", RefreshCommand)));
     }
 
     public ReactiveCommand<Unit, Maybe<Result>> RefreshCommand { get; }

@@ -170,7 +170,7 @@ public sealed class DestructiveConfirmationTests
     }
 
     [Fact]
-    public async Task Project_header_sets_queue_deploy_apart_from_queue_build()
+    public async Task Project_header_leads_with_queue_deploy_and_keeps_queue_build_secondary()
     {
         using var vm = ProjectDetail(AProject(), new RecordingApi(), new ScriptedDialog(confirm: false));
 
@@ -178,9 +178,9 @@ public sealed class DestructiveConfirmationTests
         var deploy = header.Actions.Single(action => action.Text == "Queue Deploy");
         var build = header.Actions.Single(action => action.Text == "Queue Build");
 
-        deploy.IsDestructiveCommand.Should().BeTrue();
-        build.IsPrimaryCommand.Should().BeTrue();
-        header.Actions.Where(action => action.IsDestructiveCommand).Should().ContainSingle().Which.Should().BeSameAs(deploy);
+        header.Actions.Take(2).Should().Equal(deploy, build);
+        header.Actions.Where(action => action.IsPrimaryCommand).Should().Equal(deploy);
+        build.IsLabeledCommand.Should().BeTrue();
     }
 
     [Fact]

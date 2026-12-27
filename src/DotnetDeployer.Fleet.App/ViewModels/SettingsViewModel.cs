@@ -11,7 +11,7 @@ using Zafiro.UI.Shell.Utils;
 
 namespace DotnetDeployer.Fleet.App.ViewModels;
 
-[Section(name: "Settings", icon: "mdi-cog-outline", sortIndex: 4)]
+[Section(name: "Settings", icon: "ph:gear-six-duotone", sortIndex: 4)]
 public sealed partial class SettingsViewModel : ReactiveObject, IHaveHeader, IDisposable
 {
     private readonly CompositeDisposable disposables = [];

@@ -2,7 +2,6 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="clr-namespace:DotnetDeployer.Fleet.App.ViewModels"
              xmlns:views="clr-namespace:DotnetDeployer.Fleet.App.Views"
-             xmlns:icons="clr-namespace:Optris.Icons.Avalonia;assembly=Optris.Icons.Avalonia"
              xmlns:converters="clr-namespace:DotnetDeployer.Fleet.App.Converters"
              xmlns:theming="clr-namespace:DotnetDeployer.Fleet.App.Theming"
              x:Class="DotnetDeployer.Fleet.App.Views.ProjectsView"
@@ -74,7 +73,7 @@
                 <TextBlock Classes="Title" Text="No projects yet" />
                 <TextBlock Classes="Hint" Text="Add the Git repository of a .NET solution to build and deploy it from Fleet." />
                 <EnhancedButton Content="Add Project"
-                                Icon="{Icon mdi-plus}"
+                                Icon="{Icon ph:plus-bold}"
                                 Classes="Primary"
                                 HorizontalAlignment="Center"
                                 Command="{Binding AddProjectCommand}" />
@@ -101,8 +100,8 @@
                                     <Image Source="{Binding ProjectIconBytes, Converter={x:Static converters:ProjectIconConverters.ByteArrayToBitmap}}"
                                            Stretch="Uniform"
                                            IsVisible="{Binding HasProjectIcon}" />
-                                    <icons:Icon Value="mdi-folder-outline"
-                                                FontSize="20"
+                                    <ContentControl Content="{Icon ph:folder-open-duotone}"
+                                                IconOptions.Size="20"
                                                 Opacity="0.65"
                                                 HorizontalAlignment="Center"
                                                 VerticalAlignment="Center"
@@ -173,6 +172,7 @@
                             <Grid ColumnDefinitions="*,Auto" Margin="0,2">
                                 <EnhancedButton Grid.ColumnSpan="2"
                                                 Command="{Binding OpenCommand}"
+                                                Classes="Card"
                                                 Background="{DynamicResource SystemControlBackgroundAltHighBrush}"
                                                 BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
                                                 BorderThickness="1"
@@ -186,8 +186,8 @@
                                             <Image Source="{Binding ProjectIconBytes, Converter={x:Static converters:ProjectIconConverters.ByteArrayToBitmap}}"
                                                    Stretch="Uniform"
                                                    IsVisible="{Binding HasProjectIcon}" />
-                                            <icons:Icon Value="mdi-folder-outline"
-                                                        FontSize="20"
+                                            <ContentControl Content="{Icon ph:folder-open-duotone}"
+                                                        IconOptions.Size="20"
                                                         Opacity="0.65"
                                                         HorizontalAlignment="Center"
                                                         VerticalAlignment="Center"

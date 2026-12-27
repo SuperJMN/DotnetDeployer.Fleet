@@ -64,7 +64,7 @@
         <Border DockPanel.Dock="Top" Classes="ListPlaceholder" IsVisible="{Binding BuildsStatus.IsEmpty}">
             <StackPanel>
                 <TextBlock Classes="Title" Text="No builds yet" />
-                <TextBlock Classes="Hint" Text="Open a project and use Queue Build or Queue Deploy to start one." />
+                <TextBlock Classes="Hint" Text="Open a project and use Queue Deploy or Queue Build to start one." />
             </StackPanel>
         </Border>
 
@@ -88,7 +88,7 @@
                                     <Image Source="{Binding ProjectIconBytes, Converter={x:Static converters:ProjectIconConverters.ByteArrayToBitmap}}"
                                            Stretch="Uniform"
                                            IsVisible="{Binding HasProjectIcon}" />
-                                    <ContentControl Content="{Icon mdi-application-outline}"
+                                    <ContentControl Content="{Icon ph:app-window-duotone}"
                                                     IconOptions.Size="20"
                                                     Opacity="0.65"
                                                     HorizontalAlignment="Center"

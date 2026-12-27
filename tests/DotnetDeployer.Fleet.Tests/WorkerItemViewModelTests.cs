@@ -87,7 +87,7 @@ public class WorkerItemViewModelTests
         var vm = new WorkerItemViewModel(Info(4, 0, null), client: null!, parent: null!, notificationService: null!);
 
         vm.StatusLabel.Should().Be("Online");
-        vm.StatusIcon.Source.Should().StartWith("mdi-");
+        vm.StatusIcon.Source.Should().StartWith("ph:");
         vm.StatusTone.Should().Be(Tone.Success);
     }
 
