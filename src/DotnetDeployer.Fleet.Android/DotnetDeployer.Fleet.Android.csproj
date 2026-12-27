@@ -10,6 +10,7 @@
     <ApplicationId>com.superjmn.dotnetfleet</ApplicationId>
     <ApplicationVersion>1</ApplicationVersion>
     <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <!-- Also names the released package file, and is read from the Debug configuration, so it must not change there. -->
     <ApplicationTitle>DotnetDeployer Fleet</ApplicationTitle>
     <AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
     <IsPackable>false</IsPackable>
@@ -17,7 +18,6 @@
 
   <PropertyGroup Condition="'$(Configuration)'=='Debug'">
     <ApplicationId>com.superjmn.dotnetfleet.debug</ApplicationId>
-    <ApplicationTitle>DotnetDeployer Fleet (Debug)</ApplicationTitle>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)'=='Release'">
