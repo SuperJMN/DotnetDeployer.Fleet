@@ -71,7 +71,7 @@ public sealed class FleetOperations
         var secrets = await ListSecretsAsync(project.Id.ToString(), ct);
         return new ProjectDetailView(
             ToView(project, jobs),
-            HasGitToken: !string.IsNullOrWhiteSpace(project.GitToken),
+            HasGitToken: project.HasGitToken,
             project.LastPolledCommitSha,
             project.LastPolledAt,
             secrets);

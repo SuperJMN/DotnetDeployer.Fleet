@@ -408,7 +408,7 @@ public partial class ProjectViewModel : ReactiveObject, IOpenable
         var iconInvalidated =
             !string.Equals(Project.GitUrl, updated.GitUrl, StringComparison.Ordinal)
             || !string.Equals(Project.Branch, updated.Branch, StringComparison.Ordinal)
-            || !string.Equals(Project.GitToken, updated.GitToken, StringComparison.Ordinal);
+            || Project.HasGitToken != updated.HasGitToken;
 
         Project = updated;
         this.RaisePropertyChanged(nameof(Project));
@@ -505,7 +505,11 @@ public partial class ProjectViewModel : ReactiveObject, IOpenable
     private async Task EditAsync()
     {
         if (await _dialog.ShowProjectForm(new EditProjectViewModel(Project, _client), "Edit Project"))
+        {
+            // A replaced Git token does not show in the project, but it can make its icon reachable.
+            loadedIconProjectId = null;
             _parent.RefreshCommand.Execute(Unit.Default).Subscribe();
+        }
     }
 
     private async Task DeleteAsync()

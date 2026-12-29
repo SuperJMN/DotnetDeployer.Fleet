@@ -189,7 +189,6 @@ public partial class SecretsViewModel : ReactiveObject, IHaveHeader, IDisposable
                 }
 
                 await _client.UpdateSecretAsync(existing.Secret.Id, name, value);
-                existing.ApplyImportedValue(value);
                 overwritten.Add(name);
             }
             catch (Exception ex)
@@ -226,7 +225,8 @@ public partial class SecretViewModel : ReactiveObject
     public Secret Secret { get; private set; }
 
     [Reactive] private string _name;
-    [Reactive] private string _value;
+    /// <summary>Value to store on save. The coordinator never returns the current one; blank keeps it.</summary>
+    [Reactive] private string _value = "";
     [Reactive] private bool _isEditing;
     [Reactive] private bool _isSaved;
     [Reactive] private bool _isValueRevealed;
@@ -238,7 +238,6 @@ public partial class SecretViewModel : ReactiveObject
         _dialog = dialog;
         _parent = parent;
         _name = secret.Name;
-        _value = secret.Value;
 
         DeleteCommand = ReactiveCommand.CreateFromTask(DeleteAsync);
         SaveCommand = ReactiveCommand.CreateFromTask(SaveAsync);
@@ -262,20 +261,9 @@ public partial class SecretViewModel : ReactiveObject
         if (!IsEditing)
         {
             Name = updated.Name;
-            Value = updated.Value;
         }
 
         this.RaisePropertyChanged(nameof(Secret));
-    }
-
-    /// <summary>Takes a value written by an import, without discarding an edit in progress.</summary>
-    internal void ApplyImportedValue(string value)
-    {
-        Secret.Value = value;
-        if (!IsEditing)
-        {
-            Value = value;
-        }
     }
 
     private void Edit()
@@ -302,7 +290,7 @@ public partial class SecretViewModel : ReactiveObject
     {
         await _client.UpdateSecretAsync(Secret.Id, Name.Trim(), Value);
         Secret.Name = Name.Trim();
-        Secret.Value = Value;
+        Value = "";
         IsValueRevealed = false;
         IsEditing = false;
         IsSaved = true;
@@ -311,7 +299,7 @@ public partial class SecretViewModel : ReactiveObject
     private void Cancel()
     {
         Name = Secret.Name;
-        Value = Secret.Value;
+        Value = "";
         IsValueRevealed = false;
         IsEditing = false;
     }

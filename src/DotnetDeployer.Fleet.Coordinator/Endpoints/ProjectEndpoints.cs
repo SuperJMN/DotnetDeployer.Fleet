@@ -13,7 +13,7 @@ public static class ProjectEndpoints
     {
         var group = app.MapGroup("/api/projects").RequireAuthorization();
 
-        group.MapGet("/", GetAll);
+        group.MapGet("/", GetAll).RequireAuthorization(AccessPolicies.User);
         group.MapGet("/{id:guid}", GetById);
         group.MapGet("/{id:guid}/icon", GetIcon);
         group.MapPut("/{id:guid}/icon", SetIcon).RequireAuthorization(AccessPolicies.Write);
@@ -31,16 +31,23 @@ public static class ProjectEndpoints
         group.MapGet("/{id:guid}/releases", GetReleases).RequireAuthorization(AccessPolicies.User);
     }
 
-    private static async Task<IResult> GetAll(IFleetStorage storage, HttpContext httpContext)
+    internal static async Task<IResult> GetAll(IFleetStorage storage)
     {
         var projects = await storage.GetProjectsAsync();
-        return Results.Ok(projects.Select(p => AccessPolicies.RedactFor(httpContext.User, p)));
+        return Results.Ok(projects.Select(AccessPolicies.HideToken));
     }
 
-    private static async Task<IResult> GetById(Guid id, IFleetStorage storage, HttpContext httpContext)
+    internal static async Task<IResult> GetById(Guid id, IFleetStorage storage, HttpContext httpContext)
     {
+        var isWorker = AccessPolicies.IsWorker(httpContext.User);
+        if (isWorker && !await AccessPolicies.IsWorkerWithJobAsync(httpContext.User, storage, id, httpContext.RequestAborted))
+            return Results.Forbid();
+
         var project = await storage.GetProjectAsync(id);
-        return project is null ? Results.NotFound() : Results.Ok(AccessPolicies.RedactFor(httpContext.User, project));
+        if (project is null)
+            return Results.NotFound();
+
+        return Results.Ok(isWorker ? project : AccessPolicies.HideToken(project));
     }
 
     private static async Task<IResult> GetHead(
@@ -106,15 +113,15 @@ public static class ProjectEndpoints
             : Results.File(icon.Bytes, icon.ContentType);
     }
 
-    private static async Task<IResult> Create([FromBody] CreateProjectRequest req, IFleetStorage storage)
+    internal static async Task<IResult> Create([FromBody] CreateProjectRequest req, IFleetStorage storage)
     {
         var project = CreateProject(req);
 
         await storage.AddProjectAsync(project);
-        return Results.Created($"/api/projects/{project.Id}", project);
+        return Results.Created($"/api/projects/{project.Id}", AccessPolicies.HideToken(project));
     }
 
-    private static async Task<IResult> Update(Guid id, [FromBody] UpdateProjectRequest req, IFleetStorage storage, ProjectIconStore icons)
+    internal static async Task<IResult> Update(Guid id, [FromBody] UpdateProjectRequest req, IFleetStorage storage, ProjectIconStore icons)
     {
         var project = await storage.GetProjectAsync(id);
         if (project is null)
@@ -134,7 +141,7 @@ public static class ProjectEndpoints
             await icons.InvalidateAuto(project.Id);
         }
 
-        return Results.Ok(project);
+        return Results.Ok(AccessPolicies.HideToken(project));
     }
 
     private static async Task<IResult> SetIcon(Guid id, IFleetStorage storage, ProjectIconStore icons, HttpContext httpContext)

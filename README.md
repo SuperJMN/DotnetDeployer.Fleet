@@ -414,7 +414,8 @@ When total cached repo size exceeds the limit (in GB), the worker automatically 
 | **JWT secret** | Auto-generated on first run, stored in `config.json`. Override: `--jwt-secret <secret>` |
 | **Registration token** | Shared out-of-band with workers. Rotate it by restarting the coordinator with `--token <new-token>` |
 | **Worker auth** | Each worker gets a unique `(id, secret)` pair at registration. The JWT carries a `worker_id` claim, and every endpoint verifies it matches — a stolen token cannot act on behalf of another worker |
-| **Read-only access** | Users with the `Reader` role, and tokens from `fleet tokens create`, can query everything but cannot deploy, change settings or read secret values |
+| **Read-only access** | Users with the `Reader` role, and tokens from `fleet tokens create`, can query everything but cannot deploy or change settings |
+| **Secrets and Git tokens** | Write-only: the API never returns them to users, whatever their role. Only a worker receives them, and only while it holds a job: the global secrets, plus the secrets and Git token of that job's project |
 | **HTTPS** | Use a reverse proxy (nginx, Caddy) to terminate TLS in front of the coordinator |
 
 ### Upgrading
@@ -540,7 +541,8 @@ token expires). Otherwise run `fleet login --url http://coordinator:5000`, or se
 **Read-only tokens for agents.** An admin or operator runs `fleet tokens create` (read-only by
 default, 90 days, `--days` up to 365, `--write` for a token with your own role) and gives the result
 to the agent as `FLEET_TOKEN`. A read-only token (`Reader` role) can query projects, jobs, logs,
-releases and workers, but cannot deploy, change settings, or read secret values or Git tokens.
+releases and workers, but cannot deploy or change settings. No user or token, whatever its role,
+gets secret values or Git tokens back.
 Admins can also create `Reader` users.
 
 **Conventions**
@@ -742,8 +744,10 @@ All worker traffic flows over plain HTTP/JSON. There is no direct DB or queue ac
 |---|---|---|---|
 | `POST` | `/api/auth/login` | anonymous | Obtain User JWT |
 | `POST` | `/api/auth/tokens` | Admin / Operator | Issue a long-lived API token (`Reader` unless `readOnly: false`) |
-| `GET` | `/api/projects[/...]` | User | Read projects (Git token hidden from readers) |
+| `GET` | `/api/projects[/...]` | User | Read projects (`hasGitToken` tells whether a token is stored; its value is never returned) |
 | `POST` / `PUT` / `DELETE` | `/api/projects[/...]` | Admin / Operator | Create, update, delete projects |
+| `GET` | `/api/secrets`, `/api/projects/{id}/secrets` | User | Read secret names and scope, never values |
+| `PUT` | `/api/secrets/{id}`, `/api/projects/{id}/secrets/{id}` | Admin / Operator | Rename a secret or replace its value (no `value` keeps the stored one) |
 | `POST` | `/api/projects/{id}/deploy` | Admin / Operator | Trigger deploy (`force: true` skips reuse of an active deploy) |
 | `GET` | `/api/projects/{id}/head` | User | Latest commit of the tracked branch |
 | `GET` | `/api/projects/{id}/preflight` | User | Check the project without queueing a job |

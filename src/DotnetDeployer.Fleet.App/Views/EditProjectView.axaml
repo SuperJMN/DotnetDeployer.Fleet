@@ -59,7 +59,7 @@
                                     IsEnabled="{Binding !IsBusy}"
                                     FlexPanel.Shrink="0" />
                 </FlexPanel>
-                <TextBlock Text="Leave the field unchanged to keep the existing token. Clear it to remove."
+                <TextBlock Text="{Binding TokenHint}"
                            Opacity="0.5" FontSize="11" TextWrapping="Wrap" />
             </StackPanel>
 

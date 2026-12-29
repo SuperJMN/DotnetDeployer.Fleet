@@ -1,6 +1,6 @@
 namespace DotnetDeployer.Fleet.App.ViewModels;
 
-/// <summary>What importing a .env file will do to the existing secrets.</summary>
+/// <summary>What importing a .env file will do. An entry without a value leaves an existing secret as it is.</summary>
 public sealed record SecretImportPlan(
     IReadOnlyList<(string Name, string Value)> ToCreate,
     IReadOnlyList<(string Name, string Value)> ToOverwrite)
@@ -13,7 +13,7 @@ public sealed record SecretImportPlan(
         var all = entries.ToList();
         return new SecretImportPlan(
             all.Where(entry => !existing.Contains(entry.Name)).ToList(),
-            all.Where(entry => existing.Contains(entry.Name)).ToList());
+            all.Where(entry => existing.Contains(entry.Name) && entry.Value.Length > 0).ToList());
     }
 
     /// <summary>Lists what will be created and what will be overwritten, for the user to confirm.</summary>

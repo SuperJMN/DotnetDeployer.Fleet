@@ -11,13 +11,14 @@ public partial class EditProjectViewModel : ReactiveObject, IProjectForm
 {
     private readonly FleetApiClient _client;
     private readonly Project _project;
-    private readonly string _originalToken;
     private readonly ProjectFormState _initialState;
 
     [Reactive] private string _name;
     [Reactive] private string _gitUrl;
     [Reactive] private string _branch;
-    [Reactive] private string _gitToken;
+    /// <summary>Token to store on save. The coordinator never returns the current one; blank keeps it.</summary>
+    [Reactive] private string _gitToken = "";
+    [Reactive] private bool _isTokenCleared;
     [Reactive] private bool _runTestsBeforeDeploy;
     [Reactive] private string _expectedPackageIdsText;
     [Reactive] private string? _error;
@@ -32,8 +33,6 @@ public partial class EditProjectViewModel : ReactiveObject, IProjectForm
         _gitUrl = project.GitUrl;
         _branch = project.Branch;
         Polling = new PollingIntervalViewModel(project.PollingIntervalMinutes);
-        _originalToken = project.GitToken ?? string.Empty;
-        _gitToken = _originalToken;
         _runTestsBeforeDeploy = project.RunTestsBeforeDeploy;
         _expectedPackageIdsText = string.Join(", ", project.ExpectedPackageIds);
 
@@ -42,7 +41,7 @@ public partial class EditProjectViewModel : ReactiveObject, IProjectForm
                 HasRequiredFields)
             .CombineLatest(Polling.IsValid, (hasRequiredFields, isPollingValid) => hasRequiredFields && isPollingValid);
 
-        ClearTokenCommand = ReactiveCommand.Create(() => GitToken = string.Empty);
+        ClearTokenCommand = ReactiveCommand.Create(ClearToken);
 
         _initialState = CurrentState();
     }
@@ -51,9 +50,16 @@ public partial class EditProjectViewModel : ReactiveObject, IProjectForm
 
     public IObservable<bool> CanSave { get; }
 
-    public bool HasChanges => CurrentState() != _initialState;
+    public bool HasChanges => IsTokenCleared || CurrentState() != _initialState;
 
-    public ReactiveCommand<Unit, string> ClearTokenCommand { get; }
+    public string TokenHint => (_project.HasGitToken, IsTokenCleared) switch
+    {
+        (true, false) => "A token is stored. Leave the field blank to keep it, or type a new one to replace it.",
+        (true, true) => "The stored token will be removed when you save, unless you type a new one.",
+        _ => "No token is stored."
+    };
+
+    public ReactiveCommand<Unit, Unit> ClearTokenCommand { get; }
 
     public async Task<bool> TrySaveAsync()
     {
@@ -79,7 +85,9 @@ public partial class EditProjectViewModel : ReactiveObject, IProjectForm
             //   ""    => clear stored token
             //   value => replace
             // Only send a value when the user actually changed it, to avoid surprises.
-            string? tokenToSend = GitToken == _originalToken ? null : GitToken;
+            string? tokenToSend = !string.IsNullOrWhiteSpace(GitToken) ? GitToken
+                : IsTokenCleared ? ""
+                : null;
 
             await _client.UpdateProjectAsync(
                 _project.Id,
@@ -102,6 +110,13 @@ public partial class EditProjectViewModel : ReactiveObject, IProjectForm
         {
             IsBusy = false;
         }
+    }
+
+    private void ClearToken()
+    {
+        GitToken = "";
+        IsTokenCleared = _project.HasGitToken;
+        this.RaisePropertyChanged(nameof(TokenHint));
     }
 
     private ProjectFormState CurrentState() =>

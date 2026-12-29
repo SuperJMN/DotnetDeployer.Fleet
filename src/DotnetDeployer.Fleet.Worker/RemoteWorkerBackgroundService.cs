@@ -232,7 +232,7 @@ public class RemoteWorkerBackgroundService : BackgroundService
             {
                 await Log($"=== DotnetDeployer.Fleet Worker | Job {job.Id} ===");
                 await Log($"Project: {project.Name} | Branch: {branch} | CommitSha: {job.TriggerCommitSha}");
-                await Log($"Git URL: {project.GitUrl}");
+                await Log($"Git URL: {GitHelper.HideCredentials(project.GitUrl)}");
 
                 if (string.IsNullOrWhiteSpace(job.TriggerCommitSha))
                 {

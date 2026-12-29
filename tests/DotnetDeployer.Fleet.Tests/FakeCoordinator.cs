@@ -151,7 +151,7 @@ internal sealed class FakeCoordinator : HttpMessageHandler
     {
         var secret = Secrets.Single(s => s.Id == id);
         secret.Name = body["name"]!.GetValue<string>();
-        secret.Value = body["value"]!.GetValue<string>();
+        if (body["value"]?.GetValue<string>() is { Length: > 0 } value) secret.Value = value;
         return Ok(secret);
     }
 

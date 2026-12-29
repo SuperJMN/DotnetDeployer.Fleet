@@ -560,9 +560,10 @@ public class FleetApiClient
         return (await response.Content.ReadFromJsonAsync<Secret>(JsonOptions))!;
     }
 
-    public async Task UpdateSecretAsync(Guid id, string name, string value)
+    /// <summary>A null or empty <paramref name="value"/> keeps the stored one.</summary>
+    public async Task UpdateSecretAsync(Guid id, string name, string? value)
     {
-        var response = await http.PutAsJsonAsync($"/api/secrets/{id}", new { name, value }, JsonOptions);
+        var response = await http.PutAsJsonAsync($"/api/secrets/{id}", new { name, value = string.IsNullOrEmpty(value) ? null : value }, JsonOptions);
         response.EnsureSuccessStatusCode();
     }
 
@@ -583,10 +584,11 @@ public class FleetApiClient
         return (await response.Content.ReadFromJsonAsync<Secret>(JsonOptions))!;
     }
 
-    public async Task UpdateProjectSecretAsync(Guid projectId, Guid secretId, string name, string value)
+    /// <summary>A null or empty <paramref name="value"/> keeps the stored one.</summary>
+    public async Task UpdateProjectSecretAsync(Guid projectId, Guid secretId, string name, string? value)
     {
         var response = await http.PutAsJsonAsync($"/api/projects/{projectId}/secrets/{secretId}",
-            new { name, value }, JsonOptions);
+            new { name, value = string.IsNullOrEmpty(value) ? null : value }, JsonOptions);
         response.EnsureSuccessStatusCode();
     }
 

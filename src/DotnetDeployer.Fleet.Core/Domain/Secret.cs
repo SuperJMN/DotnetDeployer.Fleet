@@ -7,6 +7,7 @@ public class Secret
     /// <summary>Environment variable name, e.g. GITHUB_TOKEN.</summary>
     public string Name { get; set; } = "";
 
+    /// <summary>Only the worker running a job that uses the secret receives it; every other API answer leaves it empty.</summary>
     public string Value { get; set; } = "";
 
     /// <summary>Null means the secret is global (shared across all projects).</summary>

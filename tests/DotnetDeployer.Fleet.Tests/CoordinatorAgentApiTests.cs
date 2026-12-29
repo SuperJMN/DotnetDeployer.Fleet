@@ -40,18 +40,6 @@ public sealed class CoordinatorAgentApiTests
     }
 
     [Fact]
-    public void Readers_never_receive_secret_values_or_git_tokens()
-    {
-        var reader = User(UserRole.Reader);
-        var admin = User(UserRole.Admin);
-
-        AccessPolicies.RedactFor(reader, new Secret { Name = "NUGET_API_KEY", Value = "v" }).Value.Should().BeEmpty();
-        AccessPolicies.RedactFor(reader, new Project { GitToken = "ghp_x" }).GitToken.Should().BeNull();
-        AccessPolicies.RedactFor(admin, new Secret { Value = "v" }).Value.Should().Be("v");
-        AccessPolicies.RedactFor(admin, new Project { GitToken = "ghp_x" }).GitToken.Should().Be("ghp_x");
-    }
-
-    [Fact]
     public void Api_tokens_are_read_only_by_default_and_never_exceed_the_callers_role()
     {
         var context = new DefaultHttpContext { User = User(UserRole.Operator) };
