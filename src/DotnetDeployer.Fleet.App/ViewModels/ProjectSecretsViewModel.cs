@@ -107,7 +107,8 @@ public partial class ProjectSecretViewModel : ReactiveObject
     public Secret Secret { get; private set; }
 
     [Reactive] private string _name;
-    [Reactive] private string _value;
+    /// <summary>Value to store on save. The coordinator never returns the current one; blank keeps it.</summary>
+    [Reactive] private string _value = "";
     [Reactive] private bool _isEditing;
     [Reactive] private bool _isSaved;
     [Reactive] private bool _isValueRevealed;
@@ -120,7 +121,6 @@ public partial class ProjectSecretViewModel : ReactiveObject
         _dialog = dialog;
         _parent = parent;
         _name = secret.Name;
-        _value = secret.Value;
 
         DeleteCommand = ReactiveCommand.CreateFromTask(DeleteAsync);
         SaveCommand = ReactiveCommand.CreateFromTask(SaveAsync);
@@ -144,7 +144,6 @@ public partial class ProjectSecretViewModel : ReactiveObject
         if (!IsEditing)
         {
             Name = updated.Name;
-            Value = updated.Value;
         }
 
         this.RaisePropertyChanged(nameof(Secret));
@@ -174,7 +173,7 @@ public partial class ProjectSecretViewModel : ReactiveObject
     {
         await _client.UpdateProjectSecretAsync(_projectId, Secret.Id, Name.Trim(), Value);
         Secret.Name = Name.Trim();
-        Secret.Value = Value;
+        Value = "";
         IsValueRevealed = false;
         IsEditing = false;
         IsSaved = true;
@@ -183,7 +182,7 @@ public partial class ProjectSecretViewModel : ReactiveObject
     private void Cancel()
     {
         Name = Secret.Name;
-        Value = Secret.Value;
+        Value = "";
         IsValueRevealed = false;
         IsEditing = false;
     }

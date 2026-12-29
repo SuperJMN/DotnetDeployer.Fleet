@@ -11,7 +11,17 @@ public class Project
     /// Optional access token for HTTPS git operations against private repositories.
     /// Injected as the password in <c>https://x-access-token:{token}@host/...</c> when present.
     /// </summary>
+    /// <remarks>Only the worker running a job of this project receives it; every other API answer leaves it null.</remarks>
     public string? GitToken { get; set; }
+
+    private bool hasGitToken;
+
+    /// <summary>Whether a token is stored. Not persisted: it stands in for <see cref="GitToken"/> in API answers.</summary>
+    public bool HasGitToken
+    {
+        get => hasGitToken || !string.IsNullOrWhiteSpace(GitToken);
+        set => hasGitToken = value;
+    }
 
     /// <summary>Minutes between automatic polling checks. 0 = disabled.</summary>
     public int PollingIntervalMinutes { get; set; } = 0;

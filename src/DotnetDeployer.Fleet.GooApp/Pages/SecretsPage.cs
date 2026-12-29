@@ -99,7 +99,7 @@ internal sealed class SecretsEditor(FleetSession session, Guid? projectId) : Cel
                 ?
                 [
                     Grow(session.Typing.Field(new TextField(editedName, value => editedName = value) { AccessibilityName = "Secret name" })),
-                    Grow(session.Typing.Field(new TextField(editedValue, value => editedValue = value) { AccessibilityName = "Secret value", Password = true, RevealPassword = true })),
+                    Grow(session.Typing.Field(new TextField(editedValue, value => editedValue = value, "New value (blank keeps the current one)") { AccessibilityName = "Secret value", Password = true, RevealPassword = true })),
                     Ui.Button("Cancel", () => editing = null),
                     Ui.Button("Save", () => Save(secret), primary: true, disabled: isBusy || string.IsNullOrWhiteSpace(editedName))
                 ]
@@ -157,7 +157,7 @@ internal sealed class SecretsEditor(FleetSession session, Guid? projectId) : Cel
     {
         editing = secret.Id;
         editedName = secret.Name;
-        editedValue = secret.Value;
+        editedValue = "";
     }
 
     private void Save(Secret secret) => Change("Cannot save secret", async () =>

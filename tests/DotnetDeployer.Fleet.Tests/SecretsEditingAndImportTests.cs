@@ -52,6 +52,35 @@ public sealed class SecretsEditingAndImportTests
     }
 
     [Fact]
+    public async Task Renaming_a_secret_without_typing_a_value_keeps_the_stored_one()
+    {
+        var api = new SecretsApi();
+        using var secrets = GlobalSecrets(api, new ScriptedDialog(confirm: true), [("GITHUB_TOKEN", "")]);
+        var secret = secrets.Secrets.Single();
+        await secret.EditCommand.Execute();
+        secret.Name = "GH_TOKEN";
+
+        await secret.SaveCommand.Execute();
+
+        api.Writes.Should().Equal("PUT GH_TOKEN=<kept>");
+    }
+
+    [Fact]
+    public async Task A_typed_value_replaces_the_stored_one_and_is_not_kept_on_screen()
+    {
+        var api = new SecretsApi();
+        using var secrets = GlobalSecrets(api, new ScriptedDialog(confirm: true), [("GITHUB_TOKEN", "")]);
+        var secret = secrets.Secrets.Single();
+        await secret.EditCommand.Execute();
+        secret.Value = "new";
+
+        await secret.SaveCommand.Execute();
+
+        api.Writes.Should().Equal("PUT GITHUB_TOKEN=new");
+        secret.Value.Should().BeEmpty();
+    }
+
+    [Fact]
     public async Task Editing_a_project_secret_starts_with_its_value_hidden()
     {
         var projectId = Guid.NewGuid();
@@ -83,7 +112,7 @@ public sealed class SecretsEditingAndImportTests
         confirmation.Message.Should().MatchRegex("Creates 1 secret:\\s+• NUGET_API_KEY")
             .And.MatchRegex("Overwrites 1 secret[^:]*:\\s+• GITHUB_TOKEN");
         api.Writes.Should().BeEmpty();
-        secrets.Secrets.Select(s => (s.Name, s.Value)).Should().Equal(("GITHUB_TOKEN", "old"));
+        secrets.Secrets.Select(s => s.Name).Should().Equal("GITHUB_TOKEN");
     }
 
     [Fact]
@@ -97,7 +126,7 @@ public sealed class SecretsEditingAndImportTests
         await secrets.ImportFromEnvCommand.Execute();
 
         api.Writes.Should().BeEquivalentTo(["PUT GITHUB_TOKEN=new", "POST NUGET_API_KEY=key"]);
-        secrets.Secrets.Select(s => (s.Name, s.Value)).Should().BeEquivalentTo([("GITHUB_TOKEN", "new"), ("NUGET_API_KEY", "key")]);
+        secrets.Secrets.Select(s => s.Name).Should().BeEquivalentTo("GITHUB_TOKEN", "NUGET_API_KEY");
         dialog.Shown.Select(shown => shown.Title).Should().Equal("Import secrets?", "Import finished");
         dialog.Shown[^1].Message.Should().Contain("Created 1 secret, overwrote 1 secret.");
     }
@@ -169,7 +198,7 @@ public sealed class SecretsEditingAndImportTests
             {
                 var body = JsonDocument.Parse(request.Content!.ReadAsStringAsync().GetAwaiter().GetResult()).RootElement;
                 var name = body.GetProperty("name").GetString()!;
-                var value = body.GetProperty("value").GetString()!;
+                var value = body.GetProperty("value").GetString() ?? "<kept>";
                 if (name == refuse)
                 {
                     return new HttpResponseMessage(HttpStatusCode.BadRequest);

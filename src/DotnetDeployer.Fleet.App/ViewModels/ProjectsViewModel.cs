@@ -408,7 +408,7 @@ public partial class ProjectViewModel : ReactiveObject, IOpenable
         var iconInvalidated =
             !string.Equals(Project.GitUrl, updated.GitUrl, StringComparison.Ordinal)
             || !string.Equals(Project.Branch, updated.Branch, StringComparison.Ordinal)
-            || !string.Equals(Project.GitToken, updated.GitToken, StringComparison.Ordinal);
+            || Project.HasGitToken != updated.HasGitToken;
 
         Project = updated;
         this.RaisePropertyChanged(nameof(Project));

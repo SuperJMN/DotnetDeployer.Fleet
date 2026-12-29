@@ -1,3 +1,6 @@
+using System.Net;
+using System.Reactive.Linq;
+using System.Text.Json;
 using DotnetDeployer.Fleet.Api.Client;
 using DotnetDeployer.Fleet.App.ViewModels;
 using DotnetDeployer.Fleet.Core.Domain;
@@ -8,6 +11,13 @@ namespace DotnetDeployer.Fleet.Tests;
 
 public sealed class EditProjectViewModelTests
 {
+    static EditProjectViewModelTests()
+    {
+        RxAppBuilder.CreateReactiveUIBuilder()
+            .WithCoreServices()
+            .BuildApp();
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -84,6 +94,69 @@ public sealed class EditProjectViewModelTests
         vm.Name = "App";
 
         vm.HasChanges.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Saving_without_typing_a_token_keeps_the_stored_one()
+    {
+        var api = new ProjectApi();
+        var vm = new EditProjectViewModel(AProjectWithToken(), api.Client) { Branch = "develop" };
+
+        await vm.TrySaveAsync();
+
+        api.SentTokens.Should().Equal((string?)null);
+    }
+
+    [Fact]
+    public async Task A_typed_token_replaces_the_stored_one()
+    {
+        var api = new ProjectApi();
+        var vm = new EditProjectViewModel(AProjectWithToken(), api.Client) { GitToken = "new-token" };
+
+        await vm.TrySaveAsync();
+
+        api.SentTokens.Should().Equal("new-token");
+    }
+
+    [Fact]
+    public async Task Clearing_the_stored_token_removes_it_on_save()
+    {
+        var api = new ProjectApi();
+        var vm = new EditProjectViewModel(AProjectWithToken(), api.Client);
+
+        await vm.ClearTokenCommand.Execute();
+        var hadChanges = vm.HasChanges;
+        await vm.TrySaveAsync();
+
+        hadChanges.Should().BeTrue();
+        api.SentTokens.Should().Equal("");
+    }
+
+    private static Project AProjectWithToken()
+    {
+        var project = AProject();
+        project.HasGitToken = true;
+        return project;
+    }
+
+    /// <summary>Coordinator stand-in that records the Git token of every project update.</summary>
+    private sealed class ProjectApi : HttpMessageHandler
+    {
+        public ProjectApi()
+        {
+            Client = new FleetApiClient(this, this);
+            Client.SetBaseAddress("http://localhost:5000");
+        }
+
+        public FleetApiClient Client { get; }
+        public List<string?> SentTokens { get; } = [];
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            var body = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(cancellationToken)).RootElement;
+            SentTokens.Add(body.GetProperty("gitToken").GetString());
+            return new HttpResponseMessage(HttpStatusCode.OK);
+        }
     }
 
     private static Project AProject() =>

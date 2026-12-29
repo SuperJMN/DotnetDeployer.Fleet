@@ -10,7 +10,8 @@ internal sealed class ProjectForm : Cell
     private string name;
     private string gitUrl;
     private string branch;
-    private string gitToken;
+    private string gitToken = "";
+    private bool removeToken;
     private string packageIds;
     private bool runTests;
     private bool isPolled;
@@ -25,12 +26,13 @@ internal sealed class ProjectForm : Cell
         name = project?.Name ?? "";
         gitUrl = project?.GitUrl ?? "";
         branch = project?.Branch ?? "main";
-        gitToken = project?.GitToken ?? "";
         packageIds = string.Join(", ", project?.ExpectedPackageIds ?? []);
         runTests = project?.RunTestsBeforeDeploy ?? true;
         isPolled = project?.PollingIntervalMinutes > 0;
         pollingMinutes = isPolled ? project!.PollingIntervalMinutes : DefaultPollingMinutes;
     }
+
+    private bool HasStoredToken => project?.HasGitToken == true;
 
     private bool CanSave => !isBusy
                             && !string.IsNullOrWhiteSpace(name)
@@ -58,10 +60,15 @@ internal sealed class ProjectForm : Cell
                 session.Typing.Field(new TextField(gitToken, value => gitToken = value)
                 {
                     Label = "Git token",
-                    Description = "Only for private repositories.",
+                    Description = HasStoredToken
+                        ? "A token is stored. Leave this blank to keep it, or type a new one to replace it."
+                        : "Only for private repositories.",
                     Password = true,
                     RevealPassword = true
                 }),
+                HasStoredToken && string.IsNullOrWhiteSpace(gitToken)
+                    ? new Checkbox(removeToken, value => removeToken = value, "Remove the stored Git token")
+                    : null,
                 session.Typing.Field(new TextField(packageIds, value => packageIds = value)
                 {
                     Label = "Pinned NuGet package IDs",
@@ -119,7 +126,7 @@ internal sealed class ProjectForm : Cell
         }
 
         // The coordinator keeps the stored token when it receives null and clears it when it receives "".
-        var changedToken = gitToken == (project.GitToken ?? "") ? null : gitToken;
+        var changedToken = !string.IsNullOrWhiteSpace(gitToken) ? gitToken : removeToken ? "" : null;
         return session.Client.UpdateProjectAsync(project.Id, name.Trim(), gitUrl.Trim(), branch.Trim(), polling,
             changedToken, runTests, expectedPackageIds);
     }

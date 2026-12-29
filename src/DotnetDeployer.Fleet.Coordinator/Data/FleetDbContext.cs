@@ -34,6 +34,7 @@ public class FleetDbContext : DbContext
         {
             e.HasKey(p => p.Id);
             e.HasIndex(p => p.Name);
+            e.Ignore(p => p.HasGitToken);
             e.Property(p => p.RunTestsBeforeDeploy)
                 .HasDefaultValue(true)
                 .HasSentinel(true);
