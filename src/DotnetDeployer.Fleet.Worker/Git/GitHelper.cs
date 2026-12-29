@@ -1,9 +1,18 @@
 using System.Diagnostics;
+using System.Text.RegularExpressions;
 
 namespace DotnetDeployer.Fleet.WorkerService.Git;
 
 public static class GitHelper
 {
+    private static readonly Regex UrlCredentials = new(@"(?<=https?://)[^/\s@]+@", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
+    /// <summary>
+    /// Hides the credentials of every HTTP(S) URL in a text. Git repeats the remote URL in its output,
+    /// and job logs and errors are readable by every user.
+    /// </summary>
+    public static string HideCredentials(string text) => UrlCredentials.Replace(text, "***@");
+
     /// <summary>
     /// Clones or updates a repo using the git CLI.
     /// Always fetches full history (required for GitVersion).
@@ -20,7 +29,7 @@ public static class GitHelper
     {
         log ??= _ => Task.CompletedTask;
         var effectiveUrl = InjectToken(gitUrl, gitToken);
-        var displayUrl = gitUrl;
+        var displayUrl = HideCredentials(gitUrl);
 
         bool isValidRepo = Directory.Exists(Path.Combine(localPath, ".git"));
 
@@ -202,10 +211,10 @@ public static class GitHelper
 
         foreach (var line in (outText + "\n" + errText).Split('\n',
                      StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-            await log(line);
+            await log(HideCredentials(line));
 
         if (process.ExitCode != 0)
             throw new InvalidOperationException(
-                $"git {string.Join(' ', args)} failed (exit {process.ExitCode}): {errText.Trim()}");
+                HideCredentials($"git {string.Join(' ', args)} failed (exit {process.ExitCode}): {errText.Trim()}"));
     }
 }

@@ -53,13 +53,15 @@ public sealed class WriteOnlySecretsTests : IDisposable
         globals.Concat(scoped).Select(s => (s.Name, s.Value)).Should().Equal(("NUGET_API_KEY", ""), ("SIGNING_KEY", ""));
     }
 
-    [Fact]
-    public async Task A_worker_reads_the_token_and_secrets_of_the_project_whose_job_it_holds()
+    [Theory]
+    [InlineData(JobStatus.Assigned)]
+    [InlineData(JobStatus.Running)]
+    public async Task A_worker_reads_the_token_and_secrets_of_the_project_whose_job_it_holds(JobStatus status)
     {
         var project = await AProjectWithToken();
         await storage.AddSecretAsync(new Secret { Name = "NUGET_API_KEY", Value = "global" });
         await storage.AddSecretAsync(new Secret { Name = "SIGNING_KEY", Value = "scoped", ProjectId = project.Id });
-        var worker = AsWorker(await AJobFor(project, JobStatus.Running));
+        var worker = AsWorker(await AJobFor(project, status));
 
         var read = ValueOf<Project>(await ProjectEndpoints.GetById(project.Id, storage, worker));
         var globals = ValueOf<IEnumerable<Secret>>(await SecretEndpoints.GetGlobals(storage, worker));
@@ -121,10 +123,12 @@ public sealed class WriteOnlySecretsTests : IDisposable
         var project = ValueOf<Project>(await ProjectEndpoints.Create(
             new ProjectEndpoints.CreateProjectRequest("app", "https://example.test/app.git", GitToken: "ghp_x"), storage));
         var secret = ValueOf<Secret>(await SecretEndpoints.CreateGlobal(new SecretEndpoints.SecretRequest("KEY", "v"), storage));
+        var scoped = ValueOf<Secret>(await SecretEndpoints.CreateForProject(project.Id, new SecretEndpoints.SecretRequest("KEY", "w"), storage));
 
         project.GitToken.Should().BeNull();
         project.HasGitToken.Should().BeTrue();
         secret.Value.Should().BeEmpty();
+        scoped.Value.Should().BeEmpty();
         (await storage.GetProjectAsync(project.Id))!.GitToken.Should().Be("ghp_x");
         (await storage.GetSecretAsync(secret.Id))!.Value.Should().Be("v");
     }

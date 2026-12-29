@@ -132,6 +132,18 @@ public sealed class SecretsEditingAndImportTests
     }
 
     [Fact]
+    public async Task An_entry_without_a_value_does_not_touch_an_existing_secret()
+    {
+        var api = new SecretsApi();
+        using var secrets = GlobalSecrets(api, new ScriptedDialog(confirm: true), [("GITHUB_TOKEN", "")],
+            EnvFileWith("GITHUB_TOKEN=\nNUGET_API_KEY=key"));
+
+        await secrets.ImportFromEnvCommand.Execute();
+
+        api.Writes.Should().Equal("POST NUGET_API_KEY=key");
+    }
+
+    [Fact]
     public async Task The_import_summary_names_the_secrets_the_coordinator_refused()
     {
         var api = new SecretsApi(refuse: "BAD_ONE");
